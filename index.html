@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ROAD TO CHAMPIONS v6 - VCT Manager Edition</title>
+  <title>ROAD TO CHAMPIONS v7 - All-Time Pro & Tier-2 Database</title>
   <style>
     :root {
       --bg-dark: #0f1923;
@@ -38,7 +38,7 @@
 
     .container {
       width: 100%;
-      max-width: 1020px;
+      max-width: 1040px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -124,25 +124,41 @@
     .card h2 { font-size: 0.96rem; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
 
     /* 스탯 바 */
-    .stat-item { margin-bottom: 9px; }
-    .stat-label { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 3px; }
+    .stat-item { margin-bottom: 8px; }
+    .stat-label { display: flex; justify-content: space-between; font-size: 0.81rem; margin-bottom: 3px; }
     .progress-bg { width: 100%; height: 7px; background: var(--bg-dark); border-radius: 4px; overflow: hidden; }
     .progress-fill { height: 100%; background: var(--accent-red); transition: width 0.3s ease; }
     .progress-fill.stamina { background: #2ecc71; }
     .progress-fill.mental { background: #3498db; }
     .progress-fill.fame { background: #f1c40f; }
 
-    .rank-box { background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 6px; padding: 9px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .rank-name { font-weight: bold; font-size: 0.9rem; }
-    .rank-rr { font-size: 0.78rem; color: var(--text-muted); }
+    .rank-box { background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .rank-name { font-weight: bold; font-size: 0.88rem; }
+    .rank-rr { font-size: 0.76rem; color: var(--text-muted); }
+
+    /* 현재 팀 5인 로스터 박스 */
+    .roster-box {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 0.76rem;
+    }
+    .roster-title { color: var(--accent-teal); font-weight: bold; margin-bottom: 5px; display: flex; justify-content: space-between; }
+    .roster-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .player-tag {
+      background: var(--bg-panel); border: 1px solid #354759; padding: 2px 6px; border-radius: 3px; font-size: 0.73rem;
+    }
+    .player-tag.me { border-color: var(--accent-gold); color: var(--accent-gold); font-weight: bold; }
 
     /* 트로피 진열장 */
     .trophy-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color);
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-color);
     }
-    .trophy-item { background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 4px; padding: 6px; text-align: center; font-size: 0.72rem; }
-    .trophy-count { font-size: 0.9rem; font-weight: bold; color: var(--accent-gold); display: block; margin-top: 2px; }
+    .trophy-item { background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 4px; padding: 5px; text-align: center; font-size: 0.71rem; }
+    .trophy-count { font-size: 0.88rem; font-weight: bold; color: var(--accent-gold); display: block; margin-top: 1px; }
 
     /* 행동 버튼 */
     .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
@@ -165,16 +181,14 @@
     .event-choices { display: flex; flex-direction: column; gap: 8px; }
     .choice-btn {
       background: var(--bg-dark); color: var(--text-main); border: 1px solid var(--accent-teal);
-      padding: 10px 12px; border-radius: 6px; cursor: pointer; text-align: left; font-size: 0.84rem;
+      padding: 10px 12px; border-radius: 6px; cursor: pointer; text-align: left; font-size: 0.83rem;
       display: flex; align-items: center; gap: 10px;
     }
     .event-box.offer .choice-btn { border-color: var(--accent-gold); }
     .choice-btn:hover { background: var(--accent-teal); color: var(--bg-dark); font-weight: bold; }
     .event-box.offer .choice-btn:hover { background: var(--accent-gold); color: var(--bg-dark); }
 
-    /* =========================================
-       VCT MANAGER 스타일 라운드 상세 중계 창
-       ========================================= */
+    /* VCT MANAGER 라운드 상세 중계 창 */
     .match-arena {
       background: #111a22;
       border: 2px solid var(--accent-red);
@@ -198,8 +212,8 @@
       border: 1px solid var(--border-color); margin-bottom: 10px;
     }
     .team-col { display: flex; flex-direction: column; align-items: center; width: 36%; gap: 4px; }
-    .team-name { font-size: 0.85rem; font-weight: bold; text-align: center; }
-    .team-econ { font-size: 0.72rem; color: var(--accent-gold); background: #1c2834; padding: 2px 7px; border-radius: 4px; }
+    .team-name { font-size: 0.84rem; font-weight: bold; text-align: center; }
+    .team-econ { font-size: 0.71rem; color: var(--accent-gold); background: #1c2834; padding: 2px 7px; border-radius: 4px; }
     .score-center { display: flex; flex-direction: column; align-items: center; width: 28%; }
     .score-nums { display: flex; align-items: center; gap: 10px; font-size: 1.9rem; font-weight: 900; }
     .my-score { color: var(--accent-teal); }
@@ -208,39 +222,35 @@
     .half-atk { background: rgba(255, 70, 85, 0.2); color: #ff6b77; border: 1px solid var(--accent-red); }
     .half-def { background: rgba(0, 229, 255, 0.15); color: var(--accent-teal); border: 1px solid var(--accent-teal); }
 
-    /* 5v5 생존 및 스파이크 상태 바 */
     .tactical-status-bar {
       display: flex; justify-content: space-between; align-items: center;
       background: #18232e; border: 1px solid var(--border-color);
-      padding: 7px 12px; border-radius: 5px; margin-bottom: 10px; font-size: 0.78rem;
+      padding: 7px 12px; border-radius: 5px; margin-bottom: 10px; font-size: 0.77rem;
     }
-    .alive-dots { letter-spacing: 2px; font-size: 0.85rem; }
-    .spike-status { font-weight: bold; color: var(--accent-gold); }
+    .alive-dots { letter-spacing: 2px; font-size: 0.84rem; }
+    .spike-status { font-weight: bold; color: var(--accent-gold); text-align: center; }
 
-    /* 라운드 전술 오더 선택 버튼 */
     .tactic-selector {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;
     }
     .tac-btn {
       background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-muted);
-      padding: 7px 6px; border-radius: 5px; font-size: 0.74rem; cursor: pointer; text-align: center;
+      padding: 7px 6px; border-radius: 5px; font-size: 0.73rem; cursor: pointer; text-align: center;
     }
     .tac-btn.selected {
       border-color: var(--accent-teal); color: var(--accent-teal); background: rgba(0, 229, 255, 0.1); font-weight: bold;
     }
 
-    /* 내 선수 실시간 세부 스탯 */
     .player-live-stats {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
       background: var(--bg-panel); padding: 8px; border-radius: 5px;
-      font-size: 0.76rem; text-align: center; margin-bottom: 10px;
+      font-size: 0.75rem; text-align: center; margin-bottom: 10px;
     }
-    .player-live-stats div strong { display: block; font-size: 0.88rem; color: var(--accent-teal); margin-top: 2px; }
+    .player-live-stats div strong { display: block; font-size: 0.86rem; color: var(--accent-teal); margin-top: 2px; }
 
-    /* 킬로그 / 라운드 상세 피드 */
     .round-log-box {
       background: #0b1219; border: 1px solid var(--border-color); border-radius: 5px;
-      height: 210px; overflow-y: auto; padding: 10px; font-size: 0.79rem; line-height: 1.5; margin-bottom: 10px;
+      height: 215px; overflow-y: auto; padding: 10px; font-size: 0.79rem; line-height: 1.5; margin-bottom: 10px;
     }
     .round-card {
       background: #141f2b; border-left: 3px solid var(--border-color);
@@ -251,9 +261,9 @@
     .round-card-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 4px; font-size: 0.8rem; }
     .killfeed-list { font-size: 0.75rem; color: #cbd5e1; padding-left: 6px; border-left: 1px dashed #334155; margin-top: 4px; }
     .kf-me { color: var(--accent-teal); font-weight: bold; }
+    .kf-ally { color: #81ecec; }
     .kf-enemy { color: #ff7675; }
 
-    /* 클러치 박스 */
     .clutch-box {
       background: #2b2316; border: 1px solid var(--accent-gold); border-radius: 6px;
       padding: 12px; margin-bottom: 10px; display: none;
@@ -276,7 +286,7 @@
     .log-entry { margin-bottom: 6px; border-bottom: 1px dashed #1e2b37; padding-bottom: 4px; }
     .log-date { color: var(--accent-red); font-weight: bold; margin-right: 6px; }
 
-    /* 명예의 전당 (Hall of Fame) 모달 */
+    /* 명예의 전당 모달 */
     .modal-overlay {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(8, 13, 19, 0.88); display: none; justify-content: center;
@@ -319,7 +329,7 @@
   <!-- 1. 시작 화면 -->
   <div class="setup-screen" id="setup-screen">
     <h1>ROAD TO CHAMPIONS</h1>
-    <p>13세 언랭부터 시작해 아카데미·챌린저스를 거쳐 VCT 스테이지와 챔피언스 무대를 제패하고 명예의 전당에 이름을 남기세요.</p>
+    <p>13세 언랭부터 시작해 실제 아카데미·2부(챌린저스/어센션)·VCT 1군 선수들과 경쟁하며 챔피언스 트로피와 명예의 전당에 도전하세요.</p>
     <div class="form-group">
       <label>선수 닉네임 (인게임 태그)</label>
       <input type="text" id="input-nickname" placeholder="VANGUARD" value="VANGUARD" maxlength="16" />
@@ -391,8 +401,14 @@
         <div class="stat-item"><div class="stat-label"><span>컨디션 (손목/체력)</span><span id="val-stamina">100</span></div><div class="progress-bg"><div class="progress-fill stamina" id="bar-stamina"></div></div></div>
         <div class="stat-item"><div class="stat-label"><span>인지도 (팬덤)</span><span id="val-fame">0</span></div><div class="progress-bg"><div class="progress-fill fame" id="bar-fame"></div></div></div>
 
-        <div style="font-size:0.79rem; color:var(--text-muted); margin-top:8px;">
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-top:6px;">
           통산 전적: <strong style="color:var(--text-main);" id="record-display">0승 0패</strong> · 통산 K/D: <strong style="color:var(--accent-teal);" id="career-kd">0.00</strong>
+        </div>
+
+        <!-- 현재 소속팀 5인 로스터 표시 -->
+        <div class="roster-box" id="roster-box" style="display:none;">
+          <div class="roster-title"><span>📋 현재 팀 주전 로스터</span><span id="roster-team-code">TEAM</span></div>
+          <div class="roster-tags" id="roster-tags"></div>
         </div>
 
         <!-- 트로피 진열장 -->
@@ -499,8 +515,8 @@
             <span class="action-desc">인지도 +4~7, 멘탈 +2 / 컨디션 -15</span>
           </button>
           <button class="action-btn special-btn" id="btn-request" onclick="takeTurn('request')" style="display: none;">
-            <span class="action-title">🤝 구단에 영입 요청</span>
-            <span class="action-desc">프론트에 전력 보강 요구 (인지도 30+ 필요)</span>
+            <span class="action-title">🤝 구단에 2부·FA 에이스 영입 요청</span>
+            <span class="action-desc">실제 2부/FA 스타 영입 건의 (인지도 30+ 필요)</span>
           </button>
           <button class="action-btn full-btn" id="btn-rest" onclick="takeTurn('rest')">
             <span class="action-title">🛌 휴식 및 손목 물리치료</span>
@@ -515,87 +531,313 @@
   </div>
 
   <script>
-    // ==========================================
-    // 1. 팀별 고유 로고(SVG 엠블럼) & 실제 로스터 데이터
-    // ==========================================
+    // =========================================================================
+    // 1. 전 세계 1군 / 2부(챌린저스·어센션) / 아카데미 팀 로고 및 전체 선수 로스터 DB
+    // =========================================================================
     const teamVisuals = {
       "무소속": { code: "FA", bg: "#2c3e50", border: "#95a5a6", text: "#ecf0f1" },
-      // PACIFIC
+
+      // [PACIFIC - Tier 1]
       "DRX": { code: "DRX", bg: "#0b2265", border: "#00a8ff", text: "#ffffff" },
-      "DRX Prospects": { code: "DRX.A", bg: "#0b2265", border: "#74b9ff", text: "#dfe6e9" },
       "Gen.G": { code: "GEN", bg: "#1a1a1a", border: "#aa8a00", text: "#f1c40f" },
-      "Gen.G Academy": { code: "GEN.A", bg: "#1a1a1a", border: "#d4af37", text: "#ffeaa7" },
       "T1": { code: "T1", bg: "#1e1e1e", border: "#e2012d", text: "#ff4655" },
-      "T1 Academy": { code: "T1.A", bg: "#1e1e1e", border: "#ff7675", text: "#fab1a0" },
       "Paper Rex": { code: "PRX", bg: "#2d1441", border: "#ff2a85", text: "#ff79c6" },
       "ZETA DIVISION": { code: "ZETA", bg: "#111111", border: "#b2bec3", text: "#ffffff" },
-      "ZETA ACADEMY": { code: "ZETA.A", bg: "#111111", border: "#636e72", text: "#dfe6e9" },
       "Team Secret": { code: "TS", bg: "#161616", border: "#ffffff", text: "#ffffff" },
       "Talon Esports": { code: "TLN", bg: "#2b0918", border: "#e84393", text: "#fd79a8" },
       "RRQ": { code: "RRQ", bg: "#2c1e05", border: "#f39c12", text: "#f1c40f" },
-      "Dplus KIA": { code: "DK", bg: "#102a2a", border: "#00cec9", text: "#81ecec" },
+      "Bleed Esports": { code: "BLD", bg: "#2b0808", border: "#ff3f34", text: "#ff5e57" },
+      "Global Esports": { code: "GE", bg: "#0c2461", border: "#4a69bd", text: "#82ccdd" },
+      "DetonatioN FocusMe": { code: "DFM", bg: "#0a192f", border: "#3498db", text: "#74b9ff" },
+      "BOOM Esports": { code: "BOOM", bg: "#1e1e1e", border: "#e84118", text: "#ff7675" },
+
+      // [PACIFIC - Tier 2 Challengers & Legends]
       "Nongshim RedForce": { code: "NS", bg: "#3b0d0c", border: "#e74c3c", text: "#ff7675" },
+      "Dplus KIA": { code: "DK", bg: "#102a2a", border: "#00cec9", text: "#81ecec" },
+      "Maru Gaming": { code: "MARU", bg: "#192a56", border: "#0097e6", text: "#7f8fa6" },
+      "SLT Seongnam": { code: "SLT", bg: "#1e272e", border: "#0be881", text: "#05c46b" },
+      "ONSLAUGHT": { code: "ONS", bg: "#2f3542", border: "#ffa502", text: "#eccc68" },
+      "IAM": { code: "IAM", bg: "#222f3e", border: "#ff9f43", text: "#feca57" },
       "RIDDLE ORDER": { code: "RDL", bg: "#191924", border: "#a29bfe", text: "#ffffff" },
+      "FENNEL": { code: "FL", bg: "#141414", border: "#dfe6e9", text: "#ffffff" },
+      "CREST GAMING Zst": { code: "CGZ", bg: "#0c2461", border: "#1e90ff", text: "#70a1ff" },
+      "Sengoku Gaming": { code: "SG", bg: "#3b0909", border: "#eb2f06", text: "#ff6b6b" },
+      "Jadeite": { code: "JDT", bg: "#062c22", border: "#10ac84", text: "#1dd1a1" },
       "FULL SENSE": { code: "FS", bg: "#331a00", border: "#e67e22", text: "#f39c12" },
-      // AMERICAS
+      "Made in Thailand": { code: "MiTH", bg: "#0a192f", border: "#0984e3", text: "#74b9ff" },
+      "NAOS Esports": { code: "NAOS", bg: "#2c0b1e", border: "#d63031", text: "#ff7675" },
+      "Alter Ego": { code: "AE", bg: "#2d0909", border: "#c0392b", text: "#e74c3c" },
+
+      // [PACIFIC - Academy]
+      "DRX Prospects": { code: "DRX.A", bg: "#0b2265", border: "#74b9ff", text: "#dfe6e9" },
+      "T1 Academy": { code: "T1.A", bg: "#1e1e1e", border: "#ff7675", text: "#fab1a0" },
+      "Gen.G Academy": { code: "GEN.A", bg: "#1a1a1a", border: "#d4af37", text: "#ffeaa7" },
+      "ZETA ACADEMY": { code: "ZETA.A", bg: "#111111", border: "#636e72", text: "#dfe6e9" },
+
+      // [AMERICAS - Tier 1]
       "Sentinels": { code: "SEN", bg: "#3b0910", border: "#ce0037", text: "#ffffff" },
-      "Sentinels Academy": { code: "SEN.A", bg: "#3b0910", border: "#ff7675", text: "#ffeaa7" },
       "Leviatán": { code: "LEV", bg: "#092635", border: "#38bdf8", text: "#7dd3fc" },
       "G2 Esports": { code: "G2", bg: "#18181b", border: "#ef4444", text: "#ffffff" },
       "LOUD": { code: "LOUD", bg: "#062c13", border: "#10b981", text: "#34d399" },
-      "LOUD Academy": { code: "LOUD.A", bg: "#062c13", border: "#6ee7b7", text: "#a7f3d0" },
       "NRG": { code: "NRG", bg: "#111111", border: "#ff4d4d", text: "#ffffff" },
       "100 Thieves": { code: "100T", bg: "#2b0a0a", border: "#dc2626", text: "#ffffff" },
       "Cloud9": { code: "C9", bg: "#0c2d48", border: "#0ea5e9", text: "#7dd3fc" },
-      "Cloud9 Academy": { code: "C9.A", bg: "#0c2d48", border: "#38bdf8", text: "#bae6fd" },
       "KRÜ Esports": { code: "KRU", bg: "#31102f", border: "#ec4899", text: "#f472b6" },
+      "Evil Geniuses": { code: "EG", bg: "#0f172a", border: "#3b82f6", text: "#93c5fd" },
+      "FURIA": { code: "FUR", bg: "#111111", border: "#a3a3a3", text: "#ffffff" },
+      "MIBR": { code: "MIBR", bg: "#0c2461", border: "#f1c40f", text: "#ffeaa7" },
+
+      // [AMERICAS - Tier 2 Challengers & Legends]
       "M80": { code: "M80", bg: "#092b24", border: "#14b8a6", text: "#5eead4" },
       "Moist x Shopify": { code: "MxS", bg: "#132a46", border: "#60a5fa", text: "#93c5fd" },
       "Oxygen Esports": { code: "OXG", bg: "#062c22", border: "#2dd4bf", text: "#99f6e4" },
+      "TSM": { code: "TSM", bg: "#111111", border: "#ffffff", text: "#ffffff" },
+      "FaZe Clan": { code: "FAZE", bg: "#2b0909", border: "#e11d48", text: "#fda4af" },
+      "OpTic Gaming": { code: "OPTC", bg: "#062c13", border: "#84cc16", text: "#bef264" },
+      "XSET": { code: "XSET", bg: "#2b0918", border: "#f43f5e", text: "#fda4af" },
+      "Version1": { code: "V1", bg: "#1e1b4b", border: "#8b5cf6", text: "#ddd6fe" },
+      "DarkZero": { code: "DZ", bg: "#1e1b4b", border: "#6366f1", text: "#c7d2fe" },
+      "Turtle Troop": { code: "TT", bg: "#062c22", border: "#10b981", text: "#6ee7b7" },
       "2Game Esports": { code: "2G", bg: "#1e1b4b", border: "#818cf8", text: "#c7d2fe" },
-      // EMEA
+      "The Union": { code: "UNN", bg: "#291509", border: "#f97316", text: "#fed7aa" },
+      "00 Nation": { code: "00N", bg: "#18181b", border: "#eab308", text: "#fef08a" },
+
+      // [AMERICAS - Academy]
+      "Sentinels Academy": { code: "SEN.A", bg: "#3b0910", border: "#ff7675", text: "#ffeaa7" },
+      "Cloud9 Academy": { code: "C9.A", bg: "#0c2d48", border: "#38bdf8", text: "#bae6fd" },
+      "LOUD Academy": { code: "LOUD.A", bg: "#062c13", border: "#6ee7b7", text: "#a7f3d0" },
+
+      // [EMEA - Tier 1]
       "Fnatic": { code: "FNC", bg: "#2e1a05", border: "#ff5900", text: "#ff8c00" },
-      "Fnatic Academy": { code: "FNC.A", bg: "#2e1a05", border: "#ffa94d", text: "#ffd8a8" },
       "Team Heretics": { code: "TH", bg: "#2b1d0e", border: "#d97706", text: "#fbbf24" },
-      "Team Heretics Academy": { code: "TH.A", bg: "#2b1d0e", border: "#f59e0b", text: "#fde68a" },
       "Karmine Corp": { code: "KC", bg: "#082032", border: "#3b82f6", text: "#93c5fd" },
       "Team Vitality": { code: "VIT", bg: "#2e2605", border: "#eab308", text: "#fde047" },
       "FUT Esports": { code: "FUT", bg: "#291509", border: "#f97316", text: "#fdba74" },
       "NAVI": { code: "NAVI", bg: "#292504", border: "#facc15", text: "#fef08a" },
       "Team Liquid": { code: "TL", bg: "#0a192f", border: "#38bdf8", text: "#e2e8f0" },
-      "KOI Academy": { code: "KOI.A", bg: "#1e1b4b", border: "#a855f7", text: "#e9d5ff" },
+      "BBL Esports": { code: "BBL", bg: "#292504", border: "#eab308", text: "#fef08a" },
+      "GIANTX": { code: "GX", bg: "#0f172a", border: "#38bdf8", text: "#bae6fd" },
+      "KOI": { code: "KOI", bg: "#1e1b4b", border: "#8b5cf6", text: "#ddd6fe" },
+      "Gentle Mates": { code: "M8", bg: "#14261c", border: "#22c55e", text: "#bbf7d0" },
+
+      // [EMEA - Tier 2 Challengers & Legends]
       "Apeks": { code: "APK", bg: "#2d1606", border: "#ea580c", text: "#fed7aa" },
       "Joblife": { code: "JL", bg: "#082f49", border: "#0284c7", text: "#bae6fd" },
       "KPI Gaming": { code: "KPI", bg: "#062c1e", border: "#059669", text: "#a7f3d0" },
       "FOKUS": { code: "FKS", bg: "#1e293b", border: "#94a3b8", text: "#f8fafc" },
-      // CN
+      "Acend": { code: "ACE", bg: "#1e1b4b", border: "#a855f7", text: "#e9d5ff" },
+      "Gambit / M3C": { code: "GMB", bg: "#2b0909", border: "#ef4444", text: "#fca5a5" },
+      "Guild Esports": { code: "GLD", bg: "#2b2105", border: "#f59e0b", text: "#fde68a" },
+      "Mandatory": { code: "MDR", bg: "#2b0909", border: "#dc2626", text: "#fecaca" },
+      "SAW": { code: "SAW", bg: "#18181b", border: "#f97316", text: "#fdba74" },
+
+      // [EMEA - Academy]
+      "Fnatic Academy": { code: "FNC.A", bg: "#2e1a05", border: "#ffa94d", text: "#ffd8a8" },
+      "Team Heretics Academy": { code: "TH.A", bg: "#2b1d0e", border: "#f59e0b", text: "#fde68a" },
+      "KOI Academy": { code: "KOI.A", bg: "#1e1b4b", border: "#a855f7", text: "#e9d5ff" },
+
+      // [CN - Tier 1]
       "EDward Gaming": { code: "EDG", bg: "#2b0909", border: "#ef4444", text: "#fca5a5" },
-      "EDG Youth": { code: "EDG.Y", bg: "#2b0909", border: "#f87171", text: "#fecaca" },
       "FunPlus Phoenix": { code: "FPX", bg: "#310d0d", border: "#dc2626", text: "#fde047" },
-      "FPX Academy": { code: "FPX.A", bg: "#310d0d", border: "#f87171", text: "#fef08a" },
       "Trace Esports": { code: "TE", bg: "#0b2538", border: "#06b6d4", text: "#a5f3fc" },
       "Bilibili Gaming": { code: "BLG", bg: "#0c283d", border: "#38bdf8", text: "#f472b6" },
-      "BLG Junior": { code: "BLG.J", bg: "#0c283d", border: "#7dd3fc", text: "#fbcfe8" },
       "Wolves Esports": { code: "WOL", bg: "#2b2105", border: "#d97706", text: "#fcd34d" },
       "JDG Esports": { code: "JDG", bg: "#2b090c", border: "#e11d48", text: "#fda4af" },
+      "Dragon Ranger Gaming": { code: "DRG", bg: "#062c1e", border: "#10b981", text: "#6ee7b7" },
+      "All Gamers": { code: "AG", bg: "#2b0909", border: "#f97316", text: "#fed7aa" },
+      "Nova Esports": { code: "NOVA", bg: "#1e1b4b", border: "#6366f1", text: "#c7d2fe" },
+      "Titan Esports Club": { code: "TEC", bg: "#18181b", border: "#eab308", text: "#fef08a" },
+
+      // [CN - Tier 2 Challengers & Legends]
       "Rare Atom": { code: "RA", bg: "#1e1b4b", border: "#6366f1", text: "#c7d2fe" },
       "Attacking Soul": { code: "ASE", bg: "#291509", border: "#f97316", text: "#fed7aa" },
-      "KeepBest Gaming": { code: "KBG", bg: "#14261c", border: "#22c55e", text: "#bbf7d0" }
+      "KeepBest Gaming": { code: "KBG", bg: "#14261c", border: "#22c55e", text: "#bbf7d0" },
+      "TYLOO": { code: "TYL", bg: "#2b0909", border: "#dc2626", text: "#fca5a5" },
+      "NIP CN": { code: "NIP", bg: "#1c2605", border: "#a3e635", text: "#ecfccb" },
+
+      // [CN - Academy]
+      "EDG Youth": { code: "EDG.Y", bg: "#2b0909", border: "#f87171", text: "#fecaca" },
+      "FPX Academy": { code: "FPX.A", bg: "#310d0d", border: "#f87171", text: "#fef08a" },
+      "BLG Junior": { code: "BLG.J", bg: "#0c283d", border: "#7dd3fc", text: "#fbcfe8" }
     };
 
+    // 모든 팀의 실제 선수 풀 (현역 + 2부 출신 + 레전드 총망라)
     const teamRosters = {
-      "DRX": ["DRX MaKo", "DRX BuZz", "DRX Foxy9", "DRX BeYN", "DRX Flashback"],
-      "Gen.G": ["GEN t3xture", "GEN Meteor", "GEN Munchkin", "GEN Karon", "GEN Lakia"],
-      "T1": ["T1 Sayaplayer", "T1 iZu", "T1 Rossy", "T1 xccurate", "T1 Carpe"],
-      "Paper Rex": ["PRX f0rsakeN", "PRX Jinggg", "PRX something", "PRX d4v41", "PRX mindfreak"],
-      "Sentinels": ["SEN TenZ", "SEN zekken", "SEN johnqt", "SEN Sacy", "SEN Zellsis"],
-      "Leviatán": ["LEV aspas", "LEV kiNgg", "LEV Mazino", "LEV tex", "LEV C0M"],
-      "G2 Esports": ["G2 leaf", "G2 trent", "G2 valyn", "G2 JonahP", "G2 icy"],
-      "LOUD": ["LOUD Less", "LOUD saadhak", "LOUD cauanzin", "LOUD tuyz", "LOUD pANcada"],
-      "Fnatic": ["FNC Derke", "FNC Alfajer", "FNC Boaster", "FNC Chronicle", "FNC Leo"],
-      "Team Heretics": ["TH Wo0t", "TH RieNs", "TH benjyfishy", "TH Boo", "TH MiniBoo"],
-      "EDward Gaming": ["EDG ZmjjKK", "EDG Smoggy", "EDG CHICHOO", "EDG nobody", "EDG S1Mon"],
-      "FunPlus Phoenix": ["FPX Life", "FPX AAAAY", "FPX BerLIN", "FPX Autumn", "FPX Lysoar"]
+      // PACIFIC T1
+      "DRX": ["DRX MaKo", "DRX BuZz", "DRX Foxy9", "DRX BeYN", "DRX Flashback", "DRX stax", "DRX Rb", "DRX Zest"],
+      "Gen.G": ["GEN t3xture", "GEN Meteor", "GEN Munchkin", "GEN Karon", "GEN Lakia", "GEN eKo", "GEN TS"],
+      "T1": ["T1 Sayaplayer", "T1 iZu", "T1 Rossy", "T1 xccurate", "T1 Carpe", "T1 Sylvan", "T1 Autumn", "T1 Ban"],
+      "Paper Rex": ["PRX f0rsakeN", "PRX Jinggg", "PRX something", "PRX d4v41", "PRX mindfreak", "PRX Monyet", "PRX Benkai"],
+      "ZETA DIVISION": ["ZETA Laz", "ZETA Dep", "ZETA SugarZ3ro", "ZETA hiroronn", "ZETA Yuran", "ZETA crow", "ZETA TENNN"],
+      "Team Secret": ["TS JessieVash", "TS Jremy", "TS invy", "TS NDG", "TS Wild0reoo", "TS Borkum", "TS DubsteP"],
+      "Talon Esports": ["TLN Crws", "TLN JitBoyS", "TLN Governor", "TLN ban", "TLN Surf", "TLN Patiphan", "TLN GarnetS"],
+      "RRQ": ["RRQ fl1pzjder", "RRQ Tehbotol", "RRQ Jemkin", "RRQ Estrella", "RRQ Lmemore", "RRQ xffero"],
+      "Bleed Esports": ["BLD sScary", "BLD yay", "BLD Deryeon", "BLD crazyguy", "BLD Egoist", "BLD Juicy"],
+      "Global Esports": ["GE SkRossi", "GE Lightningfast", "GE Russ", "GE BlaZek1ng", "GE Polvi", "GE AYRIN"],
+      "DetonatioN FocusMe": ["DFM Meiy", "DFM SSeeS", "DFM Anthem", "DFM Medusa", "DFM neth", "DFM Reita"],
+      "BOOM Esports": ["BOOM Famouz", "BOOM Shiro", "BOOM berserX", "BOOM NcSlasher", "BOOM dos9"],
+
+      // PACIFIC T2 (Challengers KR/JP/SEA & Historical T2 stars)
+      "Nongshim RedForce": ["NS Persia", "NS Dambi", "NS Francis", "NS Ivy", "NS margaret", "NS Klaus"],
+      "Dplus KIA": ["DK Estrella", "DK exy", "DK Esperanza", "DK allow", "DK Jeong Hi", "DK Hate", "DK SungJin"],
+      "Maru Gaming": ["MARU Chibab", "MARU Hermes", "MARU Move", "MARU WIX", "MARU NakJi", "MARU Anaks"],
+      "SLT Seongnam": ["SLT Gwangboong", "SLT Zexy", "SLT C1ndeR", "SLT Xross", "SLT Klaus"],
+      "ONSLAUGHT": ["ONS Bunny", "ONS GodDead", "ONS Bazzi", "ONS Zunba", "ONS k1Ng", "ONS Doenmo"],
+      "IAM": ["IAM Seoldam", "IAM KimGyuTae", "IAM Doenmo", "IAM Bunny", "IAM Efina"],
+      "RIDDLE ORDER": ["RDL Caedye", "RDL Seoldam", "RDL yatsuka", "RDL JoxJo", "RDL Aace", "RDL Vorz"],
+      "FENNEL": ["FL CLZ", "FL SyouTa", "FL Xdll", "FL GON", "FL Derialy", "FL Mittiii"],
+      "CREST GAMING Zst": ["CGZ Art", "CGZ Brofeld", "CGZ Mutu", "CGZ Marin", "CGZ Sakurai", "CGZ KuuKai"],
+      "Sengoku Gaming": ["SG Fisker", "SG Misaya", "SG nobita", "SG Jinboong", "SG Gwangboong"],
+      "Jadeite": ["JDT Art", "JDT Akame", "JDT Mutu", "JDT Brofeld", "JDT iZu"],
+      "FULL SENSE": ["FS JohnOlsen", "FS PTC", "FS ChAlalala", "FS LAMMYSNAX", "FS Apinya", "FS SuperBusS"],
+      "Made in Thailand": ["MiTH Kongared", "MiTH Kadoom", "MiTH CigaretteS", "MiTH CGRS", "MiTH Killua"],
+      "NAOS Esports": ["NAOS PapiChulo", "NAOS Nexi", "NAOS Emman", "NAOS JA", "NAOS SenyorCaramel"],
+      "Alter Ego": ["AE SeveriNe", "AE Kush", "AE Cud", "AE Nakya", "AE valdyN"],
+
+      // PACIFIC Academy
+      "DRX Prospects": ["DRX.A Flashback", "DRX.A BeYN", "DRX.A Athan", "DRX.A Flicker", "DRX.A ZynX"],
+      "T1 Academy": ["T1.A TenTen", "T1.A DH", "T1.A Pkm", "T1.A Moothie", "T1.A Carpe"],
+      "Gen.G Academy": ["GEN.A Ash", "GEN.A Suggest", "GEN.A Foxy9", "GEN.A k1Ng", "GEN.A JoxJo"],
+      "ZETA ACADEMY": ["ZETA.A hiroronn", "ZETA.A Yuran", "ZETA.A Caedye", "ZETA.A yatsuka", "ZETA.A Aace"],
+
+      // AMERICAS T1
+      "Sentinels": ["SEN TenZ", "SEN zekken", "SEN johnqt", "SEN Sacy", "SEN Zellsis", "SEN pancada", "SEN ShahZaM", "SEN SicK"],
+      "Leviatán": ["LEV aspas", "LEV kiNgg", "LEV Mazino", "LEV tex", "LEV C0M", "LEV Nozwerr", "LEV Tacolilla"],
+      "G2 Esports": ["G2 leaf", "G2 trent", "G2 valyn", "G2 JonahP", "G2 icy", "G2 neT"],
+      "LOUD": ["LOUD Less", "LOUD saadhak", "LOUD cauanzin", "LOUD tuyz", "LOUD pANcada", "LOUD qck"],
+      "NRG": ["NRG Ethan", "NRG Demon1", "NRG Marved", "NRG Victor", "NRG crashies", "NRG FNS", "NRG s0m"],
+      "100 Thieves": ["100T Cryocells", "100T Asuna", "100T eeiu", "100T Boostio", "100T bang", "100T stellar", "100T Hiko"],
+      "Cloud9": ["C9 OXY", "C9 vanity", "C9 Xeppaa", "C9 moose", "C9 runi", "C9 Mitch"],
+      "KRÜ Esports": ["KRU keznit", "KRU Melser", "KRU Shyy", "KRU Klaus", "KRU heat", "KRU NagZ"],
+      "Evil Geniuses": ["EG Jawgemo", "EG Derrek", "EG NaturE", "EG supamen", "EG Apoth"],
+      "FURIA": ["FUR Khalil", "FUR mwzera", "FUR havoc", "FUR nzr", "FUR kon4n", "FUR mazin"],
+      "MIBR": ["MIBR artzin", "MIBR RgLM", "MIBR jzz", "MIBR frz", "MIBR TxoziN"],
+
+      // AMERICAS T2 (Challengers NA/BR/LATAM & Legends)
+      "M80": ["M80 koalanoob", "M80 NiSMO", "M80 Zander", "M80 BcJ", "M80 johnqt", "M80 eeiu"],
+      "Moist x Shopify": ["MxS brawk", "MxS flyuh", "MxS sym", "MxS thief", "MxS aproto", "MxS mada"],
+      "Oxygen Esports": ["OXG skuba", "OXG verno", "OXG Reduxx", "OXG dapr", "OXG Mitch", "OXG bonkar"],
+      "TSM": ["TSM Wardell", "TSM Subroza", "TSM corey", "TSM gMd", "TSM seven", "TSM Poised", "TSM haze"],
+      "FaZe Clan": ["FAZE babybay", "FAZE dicey", "FAZE POACH", "FAZE Rossy", "FAZE TiGG", "FAZE Corey"],
+      "OpTic Gaming": ["OPTC yay", "OPTC Marved", "OPTC Victor", "OPTC crashies", "OPTC FNS"],
+      "XSET": ["XSET Cryocells", "XSET zekken", "XSET AYRIN", "XSET dephh", "XSET BcJ"],
+      "Version1": ["V1 Zellsis", "V1 penny", "V1 effys", "V1 vanity", "V1 wippie"],
+      "DarkZero": ["DZ bdog", "DZ ScrewFace", "DZ Add3r", "DZ stellar", "DZ ZexRow"],
+      "Turtle Troop": ["TT Governor", "TT mada", "TT wedid", "TT Rossy", "TT TiGG"],
+      "2Game Esports": ["2G silentzz", "2G zap", "2G pryze", "2G lz", "2G spikeziN"],
+      "The Union": ["UNN raafa", "UNN pancc", "UNN ntk", "UNN Askia", "UNN GuhRVN"],
+      "00 Nation": ["00N xand", "00N b4rtiN", "00N shion", "00N v1nNy", "00N artzin"],
+
+      // AMERICAS Academy
+      "Sentinels Academy": ["SEN.A Reduxx", "SEN.A curry", "SEN.A nightz", "SEN.A N4RRATE", "SEN.A verno"],
+      "Cloud9 Academy": ["C9.A OXY", "C9.A Jakee", "C9.A qpert", "C9.A wippie", "C9.A curry"],
+      "LOUD Academy": ["LOUD.A stk", "LOUD.A v1nNy", "LOUD.A Sato", "LOUD.A Lukxo", "LOUD.A dgzin"],
+
+      // EMEA T1
+      "Fnatic": ["FNC Derke", "FNC Alfajer", "FNC Boaster", "FNC Chronicle", "FNC Leo", "FNC Magnum", "FNC Mistic"],
+      "Team Heretics": ["TH Wo0t", "TH RieNs", "TH benjyfishy", "TH Boo", "TH MiniBoo", "TH paTiTek"],
+      "Karmine Corp": ["KC N4RRATE", "KC marteen", "KC Magnum", "KC sh1n", "KC tomaszy", "KC ScreaM", "KC Nivera"],
+      "Team Vitality": ["VIT Sayf", "VIT trexx", "VIT Kicks", "VIT ceNder", "VIT runneR", "VIT Destrian"],
+      "FUT Esports": ["FUT cNed", "FUT qRaxs", "FUT AtaKaptan", "FUT mrFaliN", "FUT yetujey", "FUT MOJJ"],
+      "NAVI": ["NAVI Shao", "NAVI SUYGETSU", "NAVI Zyppan", "NAVI ANGE1", "NAVI ardiis"],
+      "Team Liquid": ["TL Jamppi", "TL nAts", "TL Enzo", "TL Keiko", "TL Mistic", "TL soulcas", "TL Redgar"],
+      "BBL Esports": ["BBL QutionerX", "BBL Brave", "BBL Elite", "BBL pAura", "BBL Turko"],
+      "GIANTX": ["GX Fit1nho", "GX Hoody", "GX Cloud", "GX nukkye", "GX purp0"],
+      "KOI": ["KOI starxo", "KOI koldamenta", "KOI sheydos", "KOI Grubinho", "KOI Wolfen"],
+      "Gentle Mates": ["M8 nataNk", "M8 TakaS", "M8 beyAz", "M8 Wailers", "M8 logaN"],
+
+      // EMEA T2 (Challengers EU/VRL & Legends)
+      "Apeks": ["APK Kaajak", "APK soulcas", "APK hype", "APK AvovA", "APK MOLSI", "APK Keiko"],
+      "Joblife": ["JL kamyk", "JL RobbieBk", "JL mikee", "JL doma", "JL Enzo"],
+      "KPI Gaming": ["KPI B1SK", "KPI Insider", "KPI jonba", "KPI YuNo", "KPI shhhack"],
+      "FOKUS": ["FKS YaBoiLewis", "FKS Jugi", "FKS kpiz", "FKS Lime", "FKS bucher"],
+      "Acend": ["ACE cNed", "ACE Zeek", "ACE Kiles", "ACE starxo", "ACE BONECOLD", "ACE vakk"],
+      "Gambit / M3C": ["GMB Chronicle", "GMB nAts", "GMB Shao", "GMB Sheydos", "GMB Redgar", "GMB d3ffo"],
+      "Guild Esports": ["GLD Sayf", "GLD Leo", "GLD trexx", "GLD keloqz", "GLD mixwell", "GLD pyth"],
+      "Mandatory": ["MDR HyP", "MDR Goaster", "MDR AKUMAAAAA", "MDR TheBigFiz", "MDR keloqz"],
+      "SAW": ["SAW DaviH", "SAW Tomaszy", "SAW Fizzy", "SAW Bati", "SAW Addicted"],
+
+      // EMEA Academy
+      "Fnatic Academy": ["FNC.A Kaajak", "FNC.A doma", "FNC.A BraveAF", "FNC.A otom", "FNC.A Moe40"],
+      "Team Heretics Academy": ["TH.A MiniBoo", "TH.A Wo0t", "TH.A benjyfishy", "TH.A Weber", "TH.A Lowel"],
+      "KOI Academy": ["KOI.A Grubinho", "KOI.A Filu", "KOI.A Guardy", "KOI.A Fizzy", "KOI.A koldamenta"],
+
+      // CN T1
+      "EDward Gaming": ["EDG ZmjjKK", "EDG Smoggy", "EDG CHICHOO", "EDG nobody", "EDG S1Mon", "EDG Haodong"],
+      "FunPlus Phoenix": ["FPX Life", "FPX AAAAY", "FPX BerLIN", "FPX Autumn", "FPX Lysoar", "FPX Yuicaw"],
+      "Trace Esports": ["TE Kai", "TE FengF", "TE Biank", "TE heybay", "TE LuoK1ng", "TE flex1n"],
+      "Bilibili Gaming": ["BLG whzy", "BLG Knight", "BLG Biank", "BLG Yosemite", "BLG nephh", "BLG rin"],
+      "Wolves Esports": ["WOL Spring", "WOL SiuFatBB", "WOL pl1xx", "WOL aluba", "WOL Yuicaw"],
+      "JDG Esports": ["JDG Viva", "JDG stew", "JDG jkuro", "JDG YiHao", "JDG Z1yan", "JDG MarT1n"],
+      "Dragon Ranger Gaming": ["DRG Vo0kashu", "DRG Nicc", "DRG TZH", "DRG Shion7", "DRG TvirusLuke"],
+      "All Gamers": ["AG Spitfires", "AG Monk", "AG Bunt", "AG deLb", "AG sword9"],
+      "Nova Esports": ["NOVA GuanG", "NOVA OBONE", "NOVA Ezeir", "NOVA cb", "NOVA SWERL"],
+      "Titan Esports Club": ["TEC Rb", "TEC Abo", "TEC LockM", "TEC Krystal", "TEC Haodong"],
+
+      // CN T2 (Challengers / FGC & Legends)
+      "Rare Atom": ["RA stew", "RA Viva", "RA yoman", "RA MarT1n", "RA Z1yan"],
+      "Attacking Soul": ["ASE Life", "ASE hfmi0dzjc9z7", "ASE Monk", "ASE YHchen", "ASE Bunt"],
+      "KeepBest Gaming": ["KBG V1ya", "KBG Kr1stal", "KBG Sanji", "KBG K1te", "KBG Lorri"],
+      "TYLOO": ["TYL Ninebody", "TYL Scales", "TYL Eren", "TYL Coldfish", "TYL Slowly"],
+      "NIP CN": ["NIP Spring", "NIP Eren", "NIP Yuicaw", "NIP SiuFatBB", "NIP Krystal"],
+
+      // CN Academy
+      "EDG Youth": ["EDG.Y S1Mon", "EDG.Y Jieni7", "EDG.Y WoodAy1", "EDG.Y Lizhi", "EDG.Y Muggle"],
+      "FPX Academy": ["FPX.A Autumn", "FPX.A Nizzy", "FPX.A TZH", "FPX.A TangWA", "FPX.A XiaoJue"],
+      "BLG Junior": ["BLG.J whzy", "BLG.J Levius", "BLG.J Knight", "BLG.J Kana", "BLG.J Bai"]
+    };
+
+    // 지역별 전체 리그 풀 (1군, 2부 챌린저스/레전드, 아카데미)
+    const regionDatabase = {
+      PACIFIC: {
+        name: "VCT PACIFIC",
+        academy: ["DRX Prospects", "T1 Academy", "Gen.G Academy", "ZETA ACADEMY"],
+        tier2: [
+          "Nongshim RedForce", "Dplus KIA", "Maru Gaming", "SLT Seongnam", "ONSLAUGHT", "IAM",
+          "RIDDLE ORDER", "FENNEL", "CREST GAMING Zst", "Sengoku Gaming", "Jadeite",
+          "FULL SENSE", "Made in Thailand", "NAOS Esports", "Alter Ego"
+        ],
+        tier1: [
+          "DRX", "Gen.G", "T1", "Paper Rex", "ZETA DIVISION", "Team Secret",
+          "Talon Esports", "RRQ", "Bleed Esports", "Global Esports", "DetonatioN FocusMe", "BOOM Esports"
+        ]
+      },
+      AMERICAS: {
+        name: "VCT AMERICAS",
+        academy: ["Sentinels Academy", "Cloud9 Academy", "LOUD Academy"],
+        tier2: [
+          "M80", "Moist x Shopify", "Oxygen Esports", "TSM", "FaZe Clan",
+          "OpTic Gaming", "XSET", "Version1", "DarkZero", "Turtle Troop",
+          "2Game Esports", "The Union", "00 Nation"
+        ],
+        tier1: [
+          "Sentinels", "Leviatán", "G2 Esports", "LOUD", "NRG",
+          "100 Thieves", "Cloud9", "KRÜ Esports", "Evil Geniuses", "FURIA", "MIBR"
+        ]
+      },
+      EMEA: {
+        name: "VCT EMEA",
+        academy: ["Fnatic Academy", "Team Heretics Academy", "KOI Academy"],
+        tier2: [
+          "Apeks", "Joblife", "KPI Gaming", "FOKUS", "Acend",
+          "Gambit / M3C", "Guild Esports", "Mandatory", "SAW"
+        ],
+        tier1: [
+          "Fnatic", "Team Heretics", "Karmine Corp", "Team Vitality", "FUT Esports",
+          "NAVI", "Team Liquid", "BBL Esports", "GIANTX", "KOI", "Gentle Mates"
+        ]
+      },
+      CN: {
+        name: "VCT CN",
+        academy: ["EDG Youth", "FPX Academy", "BLG Junior"],
+        tier2: [
+          "Rare Atom", "Attacking Soul", "KeepBest Gaming", "TYLOO", "NIP CN"
+        ],
+        tier1: [
+          "EDward Gaming", "FunPlus Phoenix", "Trace Esports", "Bilibili Gaming", "Wolves Esports",
+          "JDG Esports", "Dragon Ranger Gaming", "All Gamers", "Nova Esports", "Titan Esports Club"
+        ]
+      }
     };
 
     // 팀 로고(육각형 방패 SVG) 생성 함수
@@ -614,10 +856,33 @@
       `;
     }
 
-    function getEnemyNames(teamName) {
-      if (teamRosters[teamName]) return teamRosters[teamName];
+    // 특정 팀의 실제 5인 로스터 추출
+    function getTeamFivePlayers(teamName) {
+      const roster = teamRosters[teamName];
+      if (roster && roster.length > 0) {
+        return [...roster].sort(() => 0.5 - Math.random()).slice(0, 5);
+      }
       const code = (teamVisuals[teamName] && teamVisuals[teamName].code) || teamName.substring(0, 3).toUpperCase();
       return [`${code} Ace`, `${code} Flash`, `${code} Shadow`, `${code} Viper`, `${code} Nova`];
+    }
+
+    // 내 팀 입단 시 함께 뛸 4명의 실제 팀원 배정
+    function assignTeammatesForTeam(teamName) {
+      const roster = teamRosters[teamName] || [];
+      return [...roster].sort(() => 0.5 - Math.random()).slice(0, 4);
+    }
+
+    // 영입 요청 시 데려올 해당 지역 2부 리그 / FA 스타 플레이어 1명 뽑기
+    function pickRandomT2Star(regionKey, excludeList) {
+      const reg = regionDatabase[regionKey];
+      const allT2Teams = [...reg.tier2, ...reg.tier1];
+      let pool = [];
+      allT2Teams.forEach(t => {
+        if (teamRosters[t]) pool.push(...teamRosters[t]);
+      });
+      const filtered = pool.filter(p => !excludeList.includes(p));
+      if (filtered.length === 0) return "FA SuperStar";
+      return filtered[Math.floor(Math.random() * filtered.length)];
     }
 
     const competitiveRanks = [
@@ -636,34 +901,7 @@
     const careerTiers = ["일반 유저", "아카데미 연습생", "챌린저스(2부)", "VCT 1군 로스터"];
     const valorantMaps = ["어센트 (ASCENT)", "헤이븐 (HAVEN)", "바인드 (BIND)", "스플릿 (SPLIT)", "로터스 (LOTUS)", "선셋 (SUNSET)", "어비스 (ABYSS)", "펄 (PEARL)"];
 
-    const regionDatabase = {
-      PACIFIC: {
-        name: "VCT PACIFIC",
-        academy: ["DRX Prospects", "T1 Academy", "Gen.G Academy", "ZETA ACADEMY"],
-        tier2: ["Dplus KIA", "Nongshim RedForce", "RIDDLE ORDER", "FULL SENSE"],
-        tier1: ["DRX", "Gen.G", "T1", "Paper Rex", "ZETA DIVISION", "Team Secret", "Talon Esports", "RRQ"]
-      },
-      AMERICAS: {
-        name: "VCT AMERICAS",
-        academy: ["Sentinels Academy", "Cloud9 Academy", "LOUD Academy"],
-        tier2: ["M80", "Moist x Shopify", "Oxygen Esports", "2Game Esports"],
-        tier1: ["Sentinels", "Leviatán", "G2 Esports", "LOUD", "NRG", "100 Thieves", "Cloud9", "KRÜ Esports"]
-      },
-      EMEA: {
-        name: "VCT EMEA",
-        academy: ["Fnatic Academy", "Team Heretics Academy", "KOI Academy"],
-        tier2: ["Apeks", "Joblife", "KPI Gaming", "FOKUS"],
-        tier1: ["Fnatic", "Team Heretics", "Karmine Corp", "Team Vitality", "FUT Esports", "NAVI", "Team Liquid"]
-      },
-      CN: {
-        name: "VCT CN",
-        academy: ["EDG Youth", "FPX Academy", "BLG Junior"],
-        tier2: ["Rare Atom", "Attacking Soul", "KeepBest Gaming"],
-        tier1: ["EDward Gaming", "FunPlus Phoenix", "Trace Esports", "Bilibili Gaming", "Wolves Esports", "JDG Esports"]
-      }
-    };
-
-    let state = JSON.parse(localStorage.getItem("val_pro_save_v6")) || null;
+    let state = JSON.parse(localStorage.getItem("val_pro_save_v7")) || null;
     let activeMatch = null;
 
     function clamp(val, min = 0, max = 100) { return Math.max(min, Math.min(max, val)); }
@@ -685,7 +923,7 @@
         nickname, region, role,
         turn: 1, year: 2026, month: 3, age: 13,
         rankIndex: 0, peakRankIndex: 0, rr: 0,
-        team: "무소속", teamHistory: ["무소속"], tierIndex: 0,
+        team: "무소속", teammates: [], teamHistory: ["무소속"], tierIndex: 0,
         wins: 0, losses: 0,
         totalKills: 0, totalDeaths: 0, totalAssists: 0,
         stats: baseStats, teamBuff: 0,
@@ -773,6 +1011,19 @@
       document.getElementById("record-display").textContent = `${state.wins}승 ${state.losses}패`;
       document.getElementById("career-kd").textContent = `${kdRatio} (${state.totalKills}K ${state.totalDeaths}D)`;
 
+      // 소속팀이 있을 경우 실제 5인 로스터 표시
+      const rosterBox = document.getElementById("roster-box");
+      if (state.tierIndex >= 1 && state.teammates && state.teammates.length > 0) {
+        rosterBox.style.display = "block";
+        const code = (teamVisuals[state.team] && teamVisuals[state.team].code) || "PRO";
+        document.getElementById("roster-team-code").textContent = code;
+        const myTag = `<span class="player-tag me">★ ${code} ${state.nickname}</span>`;
+        const allyTags = state.teammates.map(tm => `<span class="player-tag">${tm}</span>`).join("");
+        document.getElementById("roster-tags").innerHTML = myTag + allyTags;
+      } else {
+        rosterBox.style.display = "none";
+      }
+
       document.getElementById("season-stage-text").textContent = sched.stageTitle;
       document.getElementById("season-qual-text").textContent = sched.qualInfo;
 
@@ -801,7 +1052,7 @@
       });
 
       document.getElementById("log-box").innerHTML = state.logs.map(l => `<div class="log-entry"><span class="log-date">[${l.date}]</span>${l.text}</div>`).join("");
-      localStorage.setItem("val_pro_save_v6", JSON.stringify(state));
+      localStorage.setItem("val_pro_save_v7", JSON.stringify(state));
     }
 
     function takeTurn(actionType) {
@@ -841,7 +1092,14 @@
         } else {
           const successChance = clamp(state.stats.fame, 20, 75);
           if (Math.random() * 100 < successChance) {
-            addLog(`🤝 프론트가 영입 요청을 수락했습니다! 수준급 팀원이 합류해 팀 전력이 올라갑니다. (센스 +5)`);
+            const newStar = pickRandomT2Star(state.region, state.teammates);
+            if (state.teammates && state.teammates.length >= 4) {
+              const replaced = state.teammates.pop();
+              state.teammates.unshift(newStar);
+              addLog(`🤝 [영입 성사!] 프론트가 에이스의 요청을 받아들여 '${newStar}' 선수를 전격 영입했습니다! (${replaced} 교체, 센스 +5)`);
+            } else {
+              addLog(`🤝 프론트가 영입 요청을 수락해 '${newStar}' 선수가 합류했습니다! (센스 +5)`);
+            }
             state.stats.sense += 5; state.stats.fame += 3; state.teamBuff = (state.teamBuff || 0) + 4;
           } else {
             addLog(`💸 구단 예산 문제로 이적시장에서 영입이 무산되었습니다. (멘탈 -3)`);
@@ -927,10 +1185,14 @@
       const myPower = getOVR() + (state.teamBuff || 0);
       const baseProb = clamp(0.50 + (myPower - sched.difficulty) * 0.017, 0.28, 0.75);
 
+      const myTeamCode = (teamVisuals[state.team] && teamVisuals[state.team].code) || "PRO";
+      const allyList = [`${myTeamCode} ${state.nickname}`, ...(state.teammates && state.teammates.length >= 4 ? state.teammates : assignTeammatesForTeam(state.team))];
+
       activeMatch = {
         sched,
         opponent,
-        enemyPlayers: getEnemyNames(opponent),
+        allyPlayers: allyList,
+        enemyPlayers: getTeamFivePlayers(opponent),
         mapName,
         myScore: 0,
         oppScore: 0,
@@ -982,7 +1244,6 @@
         const myEcon = getEconomyInfo(activeMatch.myCredits, isPistol, isOT);
         const oppEcon = getEconomyInfo(activeMatch.oppCredits, isPistol, isOT);
 
-        // 전술 보너스 계산
         let tacBonus = 0;
         if (activeMatch.tactic === "rush") tacBonus = (state.stats.aim >= 65 ? 0.03 : -0.01);
         if (activeMatch.tactic === "default") tacBonus = (state.stats.sense >= 65 ? 0.03 : 0.01);
@@ -999,17 +1260,16 @@
 
     function resolveGranularRound(won, isPistol, isOT, myEcon, oppEcon, customSummary) {
       const r = activeMatch.round;
-      const side = activeMatch.halfSide; // "ATK" or "DEF"
+      const side = activeMatch.halfSide;
       const enemies = activeMatch.enemyPlayers;
-      const myTeamCode = (teamVisuals[state.team] && teamVisuals[state.team].code) || "TEAM";
-      const allies = [state.nickname, `${myTeamCode} Sub1`, `${myTeamCode} Sub2`, `${myTeamCode} IGL`, `${myTeamCode} Sup`];
+      const allies = activeMatch.allyPlayers;
+      const myNameTag = allies[0];
 
-      // 킬로그 및 생존자 시뮬레이션
       let myAlive = 5, oppAlive = 5;
       let killfeed = [];
       let myRoundKills = 0, myRoundDeaths = 0, myRoundAssists = 0, gotFK = false;
 
-      const targetMyDeaths = won ? Math.floor(Math.random() * 4) : 5; // 패배 시 전멸 또는 시간 초과
+      const targetMyDeaths = won ? Math.floor(Math.random() * 4) : 5;
       const targetOppDeaths = won ? 5 : Math.floor(Math.random() * 4);
 
       const totalExchanges = targetMyDeaths + targetOppDeaths;
@@ -1021,13 +1281,11 @@
         const canKillMy = myAlive > (5 - targetMyDeaths);
 
         if (canKillOpp && (!canKillMy || Math.random() < (won ? 0.62 : 0.38))) {
-          // 아군이 적 처치
           oppAlive--;
           const victim = usedEnemies.pop() || enemies[0];
-          // 내 선수가 킬을 먹을 확률 (타격대 및 에임 높을수록 증가)
           const meKillChance = state.role === "타격대" ? 0.36 : 0.25;
           const isMe = (myAlive > 0 && myRoundDeaths === 0 && Math.random() < meKillChance);
-          const killer = isMe ? state.nickname : allies[Math.floor(Math.random() * 4) + 1];
+          const killer = isMe ? myNameTag : (allies[Math.floor(Math.random() * (allies.length - 1)) + 1] || allies[1]);
           const weapon = isPistol ? "고스트" : (activeMatch.tactic === "pick" && isMe ? "오퍼레이터" : myEcon.weapon.split(" ")[0]);
 
           if (isMe) {
@@ -1038,21 +1296,21 @@
           }
 
           const fkTag = step === 0 ? " <strong>[첫 킬]</strong>" : "";
-          killfeed.push(`<div>${isMe ? `<span class="kf-me">${killer}</span>` : killer} (${weapon}) ➔ <span class="kf-enemy">${victim}</span>${fkTag}</div>`);
+          const killerHTML = isMe ? `<span class="kf-me">${killer}</span>` : `<span class="kf-ally">${killer}</span>`;
+          killfeed.push(`<div>${killerHTML} (${weapon}) ➔ <span class="kf-enemy">${victim}</span>${fkTag}</div>`);
         } else if (canKillMy) {
-          // 적이 아군 처치
           myAlive--;
           const killer = enemies[Math.floor(Math.random() * enemies.length)];
           let victim = usedAllies.pop() || allies[1];
-          if (victim === state.nickname) {
+          if (victim === myNameTag) {
             myRoundDeaths = 1;
           }
           const weapon = isPistol ? "셰리프" : oppEcon.weapon.split(" ")[0];
-          killfeed.push(`<div><span class="kf-enemy">${killer}</span> (${weapon}) ➔ ${victim === state.nickname ? `<span class="kf-me">${victim}</span>` : victim}</div>`);
+          const victimHTML = (victim === myNameTag) ? `<span class="kf-me">${victim}</span>` : `<span class="kf-ally">${victim}</span>`;
+          killfeed.push(`<div><span class="kf-enemy">${killer}</span> (${weapon}) ➔ ${victimHTML}</div>`);
         }
       }
 
-      // 스파이크 상황 및 승리 사유 텍스트
       const site = Math.random() < 0.5 ? "A 사이트" : "B 사이트";
       let spikePlanted = false;
       let winReason = "";
@@ -1073,7 +1331,6 @@
         }
       }
 
-      // 자금(Economy) 정산 (발로란트 실제 룰)
       if (isOT) {
         activeMatch.myCredits = 5000;
         activeMatch.oppCredits = 5000;
@@ -1097,7 +1354,6 @@
         }
       }
 
-      // 내 선수 통계 누적
       activeMatch.kills += myRoundKills;
       activeMatch.deaths += myRoundDeaths;
       activeMatch.assists += myRoundAssists;
@@ -1127,7 +1383,6 @@
       `;
       activeMatch.logs.unshift(cardHTML);
 
-      // 전반 종료 (12R 후 공수 교대 및 자금 800 리셋)
       if (r === 12) {
         activeMatch.halfSide = (activeMatch.halfSide === "ATK") ? "DEF" : "ATK";
         activeMatch.myCredits = 800;
@@ -1140,11 +1395,9 @@
         activeMatch.oppCredits = 5000;
         activeMatch.logs.unshift(`<div style="text-align:center; padding:6px; color:var(--accent-gold); font-weight:bold;">⚡ 12:12 동점! 연장전(Overtime · 5,000 CR) 돌입!</div>`);
       } else if (r >= 25) {
-        // 연장전은 매 라운드 공수 교대
         activeMatch.halfSide = (activeMatch.halfSide === "ATK") ? "DEF" : "ATK";
       }
 
-      // 경기 종료 판정
       const m = activeMatch.myScore;
       const o = activeMatch.oppScore;
       if ((m >= 13 || o >= 13) && Math.abs(m - o) >= 2) {
@@ -1238,14 +1491,12 @@
         halfBadge.className = `half-badge ${activeMatch.halfSide === "ATK" ? "half-atk" : "half-def"}`;
       }
 
-      // 5v5 생존 표시
       const myAliveDots = "🟢".repeat(activeMatch.lastMyAlive) + "⚫".repeat(5 - activeMatch.lastMyAlive);
       const oppAliveDots = "🔴".repeat(activeMatch.lastOppAlive) + "⚫".repeat(5 - activeMatch.lastOppAlive);
       document.getElementById("m-my-alive").textContent = myAliveDots;
       document.getElementById("m-opp-alive").textContent = oppAliveDots;
       document.getElementById("m-spike-status").textContent = activeMatch.lastSpikeText;
 
-      // 세부 스탯 계산
       const totalRounds = Math.max(1, activeMatch.myScore + activeMatch.oppScore);
       const acs = Math.round(((activeMatch.kills * 160) + (activeMatch.assists * 40) + (activeMatch.fk * 50)) / totalRounds);
       const adr = Math.round(activeMatch.damage / totalRounds);
@@ -1276,7 +1527,6 @@
       const tType = m.sched.tourneyType;
       const rStep = state.season.tourneyRound;
 
-      // 통산 K/D/A 누적
       state.totalKills += m.kills;
       state.totalDeaths += m.deaths;
       state.totalAssists += m.assists;
@@ -1324,7 +1574,6 @@
       document.getElementById("right-panel-title").textContent = "이번 달 일정 선택";
     }
 
-    // 경쟁전 진행
     function playCompetitiveMatch() {
       state.stats.stamina -= 15;
       if (state.rankIndex === 0) {
@@ -1349,7 +1598,6 @@
       }
     }
 
-    // 승격 오퍼 (팀 로고 포함)
     function checkPromotionOffer() {
       const ovr = getOVR();
       const reg = regionDatabase[state.region];
@@ -1370,18 +1618,20 @@
       const choicesDiv = document.getElementById("event-choices");
       choicesDiv.innerHTML = "";
       [...list].sort(() => 0.5 - Math.random()).slice(0, 3).forEach(team => {
+        const mates = assignTeammatesForTeam(team);
         const btn = document.createElement("button");
         btn.className = "choice-btn";
-        btn.innerHTML = `${getTeamLogoHTML(team, 30)} <span>✍️ <strong>${team}</strong> 정식 입단 계약</span>`;
+        btn.innerHTML = `${getTeamLogoHTML(team, 32)} <div><div>✍️ <strong>${team}</strong> 정식 입단 계약</div><div style="font-size:0.74rem; color:var(--text-muted);">주요 동료: ${mates.slice(0, 3).join(", ")}</div></div>`;
         btn.onclick = () => {
           state.tierIndex = nextTier;
           state.team = team;
+          state.teammates = mates;
           if (!state.teamHistory.includes(team)) state.teamHistory.push(team);
           state.stats.fame += 10;
           state.season.tourneyRound = 0;
           box.classList.remove("active", "offer");
           document.querySelectorAll(".action-btn").forEach(b => b.disabled = false);
-          addLog(`🎉 '${team}'와 정식 프로 계약을 체결했습니다!`);
+          addLog(`🎉 '${team}'와 정식 프로 계약을 체결했습니다! (팀원: ${mates.join(", ")})`);
           render();
         };
         choicesDiv.appendChild(btn);
@@ -1417,7 +1667,7 @@
       });
 
       localStorage.setItem("val_pro_hof_v1", JSON.stringify(hof));
-      localStorage.removeItem("val_pro_save_v6");
+      localStorage.removeItem("val_pro_save_v7");
       state = null;
       render();
       openHallOfFame();
@@ -1464,7 +1714,7 @@
 
     function resetGame() {
       if (confirm("명예의 전당 등재 없이 현재 진행 상황만 초기화할까요?")) {
-        localStorage.removeItem("val_pro_save_v6");
+        localStorage.removeItem("val_pro_save_v7");
         location.reload();
       }
     }

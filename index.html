@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ROAD TO CHAMPIONS v3 - 13세 언랭부터 챔피언스까지</title>
+  <style>
+    :root {
+      --bg-dark: #0f1923;
+      --bg-card: #1b2733;
+      --bg-panel: #243342;
+      --accent-red: #ff4655;
+      --accent-red-hover: #e03a48;
+      --accent-teal: #00e5ff;
+      --accent-gold: #f1c40f;
+      --text-main: #ece8e1;
+      --text-muted: #8b9bb4;
+      --border-color: #2f4052;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 시작(캐릭터 생성) 모달 화면 */
+    .setup-screen {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--accent-red);
+      border-radius: 8px;
+      padding: 24px;
+      max-width: 540px;
+      margin: 30px auto;
+      width: 100%;
+    }
+
+    .setup-screen h1 {
+      color: var(--accent-red);
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .setup-screen p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 12px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+    }
+
+    .start-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent-red);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .start-btn:hover {
+      background: var(--accent-red-hover);
+    }
+
+    /* 헤더 */
+    header {
+      background: var(--bg-card);
+      border-left: 5px solid var(--accent-red);
+      padding: 14px 18px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .title-area h1 {
+      font-size: 1.3rem;
+      letter-spacing: 0.5px;
+      color: var(--accent-red);
+    }
+
+    .title-area p {
+      font-size: 0.88rem;
+      color: var(--text-main);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .status-badges {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: var(--bg-panel);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      border: 1px solid var(--border-color);
+    }
+
+    .badge.tier {
+      color: var(--accent-teal);
+      border-color: var(--accent-teal);
+    }
+
+    .badge.rank {
+      color: #ff9ff3;
+      border-color: #ff9ff3;
+    }
+
+    .badge.region {
+      color: var(--accent-gold);
+      border-color: var(--accent-gold);
+    }
+
+    /* 메인 그리드 */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 16px;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 스탯 바 */
+    .stat-item {
+      margin-bottom: 11px;
+    }
+
+    .stat-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+    }
+
+    .progress-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-dark);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-red);
+      transition: width 0.3s ease;
+    }
+
+    .progress-fill.stamina { background: #2ecc71; }
+    .progress-fill.mental { background: #3498db; }
+    .progress-fill.fame { background: #f1c40f; }
+
+    /* 경쟁전 랭크 박스 */
+    .rank-box {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rank-name {
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .rank-rr {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .career-summary {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .career-summary strong {
+      color: var(--text-main);
+    }
+
+    /* 행동 버튼 영역 */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    button.action-btn {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    button.action-btn:hover:not(:disabled) {
+      border-color: var(--accent-red);
+      background: #2b3c4e;
+    }
+
+    button.action-btn.primary-btn {
+      grid-column: span 2;
+      background: linear-gradient(90deg, #2b1d26 0%, #243342 100%);
+      border-color: var(--accent-red);
+    }
+
+    button.action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .action-title {
+      font-weight: bold;
+      font-size: 0.92rem;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .action-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* 이벤트 및 이적 오퍼 박스 */
+    .event-box {
+      background: var(--bg-panel);
+      border-left: 4px solid var(--accent-teal);
+      padding: 14px;
+      border-radius: 4px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .event-box.active {
+      display: block;
+    }
+
+    .event-box.offer {
+      border-left-color: var(--accent-gold);
+    }
+
+    .event-title {
+      font-weight: bold;
+      color: var(--accent-teal);
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .event-box.offer .event-title {
+      color: var(--accent-gold);
+    }
+
+    .event-text {
+      font-size: 0.86rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .event-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      border: 1px solid var(--accent-teal);
+      padding: 10px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.84rem;
+    }
+
+    .event-box.offer .choice-btn {
+      border-color: var(--accent-gold);
+    }
+
+    .choice-btn:hover {
+      background: var(--accent-teal);
+      color: var(--bg-dark);
+      font-weight: bold;
+    }
+
+    .event-box.offer .choice-btn:hover {
+      background: var(--accent-gold);
+      color: var(--bg-dark);
+    }
+
+    /* 로그 창 */
+    .log-box {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      height: 210px;
+      overflow-y: auto;
+      padding: 12px;
+      font-size: 0.83rem;
+      line-height: 1.6;
+    }
+
+    .log-entry {
+      margin-bottom: 6px;
+      border-bottom: 1px dashed #1e2b37;
+      padding-bottom: 4px;
+    }
+
+    .log-date {
+      color: var(--accent-red);
+      font-weight: bold;
+      margin-right: 6px;
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--text-muted);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 초기 선수 생성 화면 -->
+  <div class="setup-screen" id="setup-screen">
+    <h1>ROAD TO CHAMPIONS</h1>
+    <p>13세 언랭(Unranked) 소년에서 시작해 레디언트를 찍고, 아카데미와 2부 리그를 거쳐 VCT 챔피언스 우승을 차지하세요.</p>
+
+    <div class="form-group">
+      <label for="input-nickname">선수 닉네임 (인게임 태그)</label>
+      <input type="text" id="input-nickname" placeholder="예: Tenz, FNC Derke, PRX Jinggg..." value="VANGUARD" maxlength="16" />
+    </div>
+
+    <div class="form-group">
+      <label for="input-region">시작 활동 지역 (서버/리그)</label>
+      <select id="input-region">
+        <option value="PACIFIC">🌏 VCT PACIFIC (한국 / 일본 / 동남아)</option>
+        <option value="AMERICAS">🌎 VCT AMERICAS (북미 / 브라질 / 라틴)</option>
+        <option value="EMEA">🌍 VCT EMEA (유럽 / 중동 / 아프리카)</option>
+        <option value="CN">🐉 VCT CN (중국)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="input-role">주 포지션 (역할군)</label>
+      <select id="input-role">
+        <option value="타격대">⚔️ 타격대 (엔트리 · 초기 에임 +4 보너스)</option>
+        <option value="척후대">🦅 척후대 (정보/교전 · 초기 센스 +4 보너스)</option>
+        <option value="감시자">🛡️ 감시자 (수비/클러치 · 초기 멘탈 +4 보너스)</option>
+        <option value="전략가">煙 전략가 (연막/오더 · 초기 센스 +2, 멘탈 +2)</option>
+      </select>
+    </div>
+
+    <button class="start-btn" onclick="startNewCareer()">13세 언랭부터 커리어 시작하기</button>
+  </div>
+
+  <!-- 2. 메인 게임 화면 -->
+  <div class="container" id="game-screen" style="display: none;">
+    <header>
+      <div class="title-area">
+        <h1>ROAD TO CHAMPIONS</h1>
+        <p id="player-info">13세 · 무소속</p>
+      </div>
+      <div class="status-badges">
+        <span class="badge region" id="region-display">PACIFIC</span>
+        <span class="badge" id="date-display">2026년 3월 (1턴)</span>
+        <span class="badge rank" id="header-rank-display">언랭 (Unranked)</span>
+        <span class="badge tier" id="tier-display">일반 유저</span>
+        <button class="reset-btn" onclick="resetGame()">새 커리어</button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- 좌측: 선수 능력치 & 경쟁전 티어 -->
+      <section class="card">
+        <h2>선수 능력치 <span style="font-size:0.85rem; color:var(--accent-teal);" id="ovr-display">OVR 22</span></h2>
+
+        <!-- 인게임 경쟁전 티어 표시 -->
+        <div class="rank-box">
+          <div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">현재 경쟁전 티어</div>
+            <div class="rank-name" id="rank-name" style="color:#a4b0be;">⬜ 언랭 (Unranked)</div>
+          </div>
+          <div class="rank-rr" id="rank-rr">배치고사 대기 중</div>
+        </div>
+        
+        <div class="stat-item">
+          <div class="stat-label"><span>에임 (피지컬/헤드샷)</span><span id="val-aim">22</span></div>
+          <div class="progress-bg"><div class="progress-fill" id="bar-aim" style="width: 22%"></div></div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-label"><span>게임 센스 (오더/설계)</span><span id="val-sense">20</span></div>
+          <div class="progress-bg"><div class="progress-fill" id="bar-sense" style="width: 20%"></div></div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-label"><span>멘탈 (집중력/클러치)</span><span id="val-mental">25</span></div>
+          <div class="progress-bg"><div class="progress-fill mental" id="bar-mental" style="width: 25%"></div></div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-label"><span>컨디션 (체력/손목 상태)</span><span id="val-stamina">100</span></div>
+          <div class="progress-bg"><div class="progress-fill stamina" id="bar-stamina" style="width: 100%"></div></div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-label"><span>인지도 (커뮤니티/팬덤)</span><span id="val-fame">0</span></div>
+          <div class="progress-bg"><div class="progress-fill fame" id="bar-fame" style="width: 0%"></div></div>
+        </div>
+
+        <div class="career-summary">
+          <div><strong>공식전 전적:</strong> <span id="record-display">0승 0패 (트로피 0개)</span></div>
+          <div style="margin-top: 6px;"><strong>다음 목표:</strong><br/><span id="next-goal">경쟁전을 돌려 배치고사를 완료하세요!</span></div>
+        </div>
+      </section>
+
+      <!-- 우측: 월간 행동 및 이벤트 -->
+      <section class="card">
+        <h2>이번 달 일정 선택</h2>
+
+        <!-- 돌발 이벤트 및 팀 이적 제안 박스 -->
+        <div class="event-box" id="event-box">
+          <div class="event-title" id="event-title">이벤트 제목</div>
+          <div class="event-text" id="event-text">이벤트 설명</div>
+          <div class="event-choices" id="event-choices"></div>
+        </div>
+
+        <!-- 기본 행동 버튼 -->
+        <div class="actions-grid" id="actions-grid">
+          <button class="action-btn primary-btn" id="btn-primary" onclick="takeTurn('primary')">
+            <span class="action-title" id="primary-title">🎮 경쟁전 (랭크 게임) 돌리기</span>
+            <span class="action-desc" id="primary-desc">티어를 올리고 실전 감각을 익힙니다 (RR 상승 / 컨디션 -15)</span>
+          </button>
+          <button class="action-btn" onclick="takeTurn('aim')">
+            <span class="action-title">🎯 사격장 & 데스매치</span>
+            <span class="action-desc">에임 +3~5 / 컨디션 -15</span>
+          </button>
+          <button class="action-btn" onclick="takeTurn('vod')">
+            <span class="action-title">🧠 프로 경기 VOD 분석</span>
+            <span class="action-desc">게임 센스 +3~5 / 컨디션 -10</span>
+          </button>
+          <button class="action-btn" onclick="takeTurn('stream')">
+            <span class="action-title">🎥 하이라이트 매드무비 / 방송</span>
+            <span class="action-desc">인지도 +4~7, 멘탈 +2 / 컨디션 -15</span>
+          </button>
+          <button class="action-btn" onclick="takeTurn('rest')">
+            <span class="action-title">🛌 휴식 및 손목 스트레칭</span>
+            <span class="action-desc">컨디션 +35, 멘탈 +5</span>
+          </button>
+        </div>
+
+        <h2>커리어 타임라인</h2>
+        <div class="log-box" id="log-box"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // 인게임 경쟁전 티어 목록 (0: 언랭 ~ 10: 레디언트)
+    const competitiveRanks = [
+      { name: "⬜ 언랭 (Unranked)", short: "언랭", color: "#a4b0be", minOvr: 0 },
+      { name: "⬛ 아이언 (Iron)", short: "아이언", color: "#7f8fa6", minOvr: 20 },
+      { name: "🟫 브론즈 (Bronze)", short: "브론즈", color: "#cd7f32", minOvr: 26 },
+      { name: "⬜ 실버 (Silver)", short: "실버", color: "#dcdde1", minOvr: 32 },
+      { name: "🟨 골드 (Gold)", short: "골드", color: "#fbc531", minOvr: 38 },
+      { name: "🟦 플래티넘 (Platinum)", short: "플래티넘", color: "#00a8ff", minOvr: 43 },
+      { name: "🟪 다이아몬드 (Diamond)", short: "다이아몬드", color: "#9c88ff", minOvr: 48 },
+      { name: "🟩 초월자 (Ascendant)", short: "초월자", color: "#4cd137", minOvr: 52 },
+      { name: "🟥 불멸 (Immortal)", short: "불멸", color: "#e84118", minOvr: 56 },
+      { name: "✨ 레디언트 (Radiant)", short: "레디언트", color: "#ffeaa7", minOvr: 62 }
+    ];
+
+    // 프로 커리어 단계
+    const careerTiers = [
+      { name: "일반 유저", goalText: "불멸(Immortal) 달성 + 15세 이상 시 프로팀 아카데미 오퍼" },
+      { name: "아카데미 연습생", goalText: "레디언트 달성 & OVR 68 이상 시 챌린저스(2부) 콜업" },
+      { name: "챌린저스 프로", goalText: "OVR 80 달성 시 VCT 국제 리그 1군 계약" },
+      { name: "VCT 1군 로스터", goalText: "OVR 92 달성 시 월드 챔피언스 우승 달성" },
+      { name: "월드 챔피언", goalText: "세계 최고의 자리에 올랐습니다! 커리어를 이어가세요." }
+    ];
+
+    // 지역별 실제 프로팀 및 2부(챌린저스), 아카데미 팀 데이터
+    const regionDatabase = {
+      PACIFIC: {
+        name: "VCT PACIFIC",
+        academy: ["DRX Prospects", "T1 Academy", "Gen.G Global Academy", "ZETA ACADEMY"],
+        tier2: ["Dplus KIA (챌린저스)", "Nongshim RedForce (챌린저스)", "RIDDLE ORDER (일본 2부)", "FENNEL (일본 2부)", "FULL SENSE (태국 2부)"],
+        tier1: ["DRX", "Gen.G", "T1", "Paper Rex", "ZETA DIVISION", "Team Secret", "Talon Esports", "Rex Regum Qeon"]
+      },
+      AMERICAS: {
+        name: "VCT AMERICAS",
+        academy: ["Sentinels Academy", "Cloud9 Academy", "LOUD Academy"],
+        tier2: ["M80 (북미 챌린저스)", "Moist x Shopify (북미 2부)", "Oxygen Esports (북미 2부)", "2Game Esports (브라질 2부)"],
+        tier1: ["Sentinels", "Leviatán", "G2 Esports", "LOUD", "NRG", "100 Thieves", "Cloud9", "KRÜ Esports"]
+      },
+      EMEA: {
+        name: "VCT EMEA",
+        academy: ["Fnatic Academy", "Team Heretics Academy", "KOI Academy"],
+        tier2: ["Apeks (유럽 챌린저스)", "Joblife (프랑스 2부)", "KPI Gaming (스페인 2부)", "FOKUS (북유럽 2부)"],
+        tier1: ["Fnatic", "Team Heretics", "Karmine Corp", "Team Vitality", "FUT Esports", "Natus Vincere", "Team Liquid"]
+      },
+      CN: {
+        name: "VCT CN",
+        academy: ["EDG Youth", "FPX Academy", "BLG Junior"],
+        tier2: ["Rare Atom (중국 2부)", "Attacking Soul Esports (중국 2부)", "KeepBest Gaming (중국 2부)"],
+        tier1: ["EDward Gaming", "FunPlus Phoenix", "Trace Esports", "Bilibili Gaming", "Wolves Esports", "JDG Esports"]
+      }
+    };
+
+    // 중학생(13~15세) 전용 이벤트 + 일반 프로 이벤트
+    const youthEvents = [
+      {
+        title: "🏫 학교 중간고사 시험 기간!",
+        text: "부모님이 시험 성적이 떨어지면 당분간 PC방 출입을 금지하겠다고 하십니다.",
+        choices: [
+          {
+            text: "며칠간 게임을 줄이고 시험 공부를 병행한다 (멘탈 +4, 컨디션 +10, 에임 -1)",
+            effect: (s) => { s.stats.mental += 4; s.stats.stamina += 10; s.stats.aim -= 1; return "무난한 성적을 받아 게임 시간을 지켜냈습니다!"; }
+          },
+          {
+            text: "몰래 PC방에서 랭크 게임을 강행한다 (에임 +3, 멘탈 -4)",
+            effect: (s) => { s.stats.aim += 3; s.stats.mental -= 4; return "티어는 올렸지만 부모님께 잔소리를 들었습니다."; }
+          }
+        ]
+      },
+      {
+        title: "🖥️ 첫 144Hz 게이밍 모니터 & 마우스 장만",
+        text: "용돈을 모아 드디어 보급형 사무용 장비에서 벗어나 게이밍 기어를 맞췄습니다!",
+        choices: [
+          {
+            text: "감도를 새로 세팅하고 사격장에서 적응한다 (에임 +5, 센스 +2)",
+            effect: (s) => { s.stats.aim += 5; s.stats.sense += 2; return "부드러운 화면 전환 덕분에 헤드샷 적중률이 크게 올랐습니다!"; }
+          },
+          {
+            text: "바로 경쟁전에 뛰어들어 실력을 테스트한다 (에임 +4, RR +35)",
+            effect: (s) => { s.stats.aim += 4; gainRankRating(35); return "장비빨을 제대로 받으며 연승을 달렸습니다!"; }
+          }
+        ]
+      },
+      {
+        title: "👦 학교 친구들과 PC방 5대5 내전",
+        text: "반 친구들이 모여 발로란트 내전을 열었습니다. 당신이 팀장을 맡게 되었습니다.",
+        choices: [
+          {
+            text: "친구들에게 오더를 내리며 판을 설계한다 (센스 +5, 인지도 +3)",
+            effect: (s) => { s.stats.sense += 5; s.stats.fame += 3; return "완벽한 오더로 내전을 승리로 이끌며 학교에서 유명해졌습니다!"; }
+          },
+          {
+            text: "혼자 30킬을 쓸어 담으며 피지컬로 압도한다 (에임 +4, 멘탈 +2)",
+            effect: (s) => { s.stats.aim += 4; s.stats.mental += 2; return "압도적인 캐리로 친구들의 부러움을 샀습니다."; }
+          }
+        ]
+      }
+    ];
+
+    const proEvents = [
+      {
+        title: "⚡ 새벽 경쟁전에서 현역 1군 프로와 듀오 매칭!",
+        text: "불멸/레디언트 구간에서 같은 지역의 유명 VCT 1군 프로게이머와 같은 팀이 되었습니다.",
+        choices: [
+          {
+            text: "적극적으로 브리핑하고 캐리한다 (센스 +4, 인지도 +6, 컨디션 -10)",
+            effect: (s) => { s.stats.sense += 4; s.stats.fame += 6; s.stats.stamina -= 10; return "프로 선수가 방송에서 '이 어린 유망주 물건이다'라며 극찬했습니다!"; }
+          },
+          {
+            text: "묵묵히 서포팅하며 승리를 챙긴다 (멘탈 +4, 에임 +2)",
+            effect: (s) => { s.stats.mental += 4; s.stats.aim += 2; return "안정적인 백업으로 깔끔하게 승리를 따냈습니다."; }
+          }
+        ]
+      },
+      {
+        title: "🔧 대규모 밸런스 패치 적용",
+        text: "주력으로 다루던 요원이 하향되고 새로운 맵 로테이션이 적용되었습니다.",
+        choices: [
+          {
+            text: "밤을 새워 새로운 요원 조합과 각폭을 연구한다 (센스 +5, 컨디션 -20)",
+            effect: (s) => { s.stats.sense += 5; s.stats.stamina -= 20; return "패치 직후 누구보다 빠르게 메타에 적응했습니다!"; }
+          },
+          {
+            text: "기존 요원으로 피지컬 승부를 고집한다 (에임 +4, 멘탈 -3)",
+            effect: (s) => { s.stats.aim += 4; s.stats.mental -= 3; return "압도적인 에임으로 너프 체감을 지워버렸습니다."; }
+          }
+        ]
+      },
+      {
+        title: "🔥 스크림(연습 경기) 1대4 클러치 상황!",
+        text: "상위 리그 강팀과의 연습 경기 마지막 라운드, 스파이크는 설치되었고 혼자 남았습니다.",
+        choices: [
+          {
+            text: "연막 안으로 과감하게 진입해 교전을 건다 (에임 +4, 멘탈 +4)",
+            effect: (s) => { s.stats.aim += 4; s.stats.mental += 4; return "신들린 1대4 클러치에 성공하며 상대 코치진까지 놀라게 했습니다!"; }
+          },
+          {
+            text: "시간을 끌며 침착하게 심리전을 건다 (센스 +5)",
+            effect: (s) => { s.stats.sense += 5; return "완벽한 시간 계산으로 해체를 저지했습니다!"; }
+          }
+        ]
+      },
+      {
+        title: "🩺 손목 뻐근함 감지",
+        text: "무리한 연습 탓인지 마우스를 잡은 손목에 미세한 통증이 느껴집니다.",
+        choices: [
+          {
+            text: "연습을 멈추고 전문 물리치료를 받는다 (컨디션 +30, 에임 -1)",
+            effect: (s) => { s.stats.stamina += 30; s.stats.aim -= 1; return "손목 상태를 회복했습니다. 롱런을 위한 현명한 선택입니다."; }
+          },
+          {
+            text: "테이핑을 감고 예정된 훈련을 강행한다 (에임 +3, 컨디션 -25)",
+            effect: (s) => { s.stats.aim += 3; s.stats.stamina -= 25; return "투혼을 발휘했지만 컨디션이 크게 떨어졌습니다."; }
+          }
+        ]
+      }
+    ];
+
+    let state = JSON.parse(localStorage.getItem("val_pro_save_v3")) || null;
+
+    function clamp(val, min = 0, max = 100) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function getOVR() {
+      const { aim, sense, mental } = state.stats;
+      return Math.round((aim * 0.45) + (sense * 0.35) + (mental * 0.20));
+    }
+
+    function addLog(text) {
+      const dateStr = `${state.year}.${String(state.month).padStart(2, '0')}`;
+      state.logs.unshift({ date: dateStr, text });
+    }
+
+    // 새 커리어 시작 (13세, 언랭)
+    function startNewCareer() {
+      const nickname = document.getElementById("input-nickname").value.trim() || "VANGUARD";
+      const region = document.getElementById("input-region").value;
+      const role = document.getElementById("input-role").value;
+
+      let baseStats = { aim: 22, sense: 20, mental: 25, stamina: 100, fame: 0 };
+      if (role === "타격대") baseStats.aim += 4;
+      if (role === "척후대") baseStats.sense += 4;
+      if (role === "감시자") baseStats.mental += 4;
+      if (role === "전략가") { baseStats.sense += 2; baseStats.mental += 2; }
+
+      state = {
+        nickname,
+        region,
+        role,
+        turn: 1,
+        year: 2026,
+        month: 3,
+        age: 13,
+        rankIndex: 0, // 0: 언랭 ~ 9: 레디언트
+        rr: 0,        // 0 ~ 100 RR (레디언트는 100 이상 누적)
+        team: "무소속 (중학생 유저)",
+        tierIndex: 0, // 0: 일반 유저, 1: 아카데미, 2: 챌린저스, 3: VCT 1군, 4: 월드 챔피언
+        wins: 0,
+        losses: 0,
+        trophies: 0,
+        stats: baseStats,
+        logs: [
+          { date: "2026.03", text: `[${regionDatabase[region].name}] 13세 소년 '${nickname}'이(가) 발로란트를 시작했습니다! 먼저 배치고사를 치러 티어를 배정받으세요.` }
+        ]
+      };
+
+      document.getElementById("setup-screen").style.display = "none";
+      document.getElementById("game-screen").style.display = "flex";
+      render();
+    }
+
+    function render() {
+      if (!state) {
+        document.getElementById("setup-screen").style.display = "block";
+        document.getElementById("game-screen").style.display = "none";
+        return;
+      }
+
+      document.getElementById("setup-screen").style.display = "none";
+      document.getElementById("game-screen").style.display = "flex";
+
+      const ovr = getOVR();
+      const curRank = competitiveRanks[state.rankIndex];
+
+      document.getElementById("player-info").textContent = `${state.nickname} (${state.age}세 · ${state.role}) | 소속: ${state.team}`;
+      document.getElementById("region-display").textContent = regionDatabase[state.region].name;
+      document.getElementById("date-display").textContent = `${state.year}년 ${state.month}월 (${state.turn}턴)`;
+      document.getElementById("header-rank-display").textContent = curRank.short;
+      document.getElementById("header-rank-display").style.color = curRank.color;
+      document.getElementById("header-rank-display").style.borderColor = curRank.color;
+      document.getElementById("tier-display").textContent = careerTiers[state.tierIndex].name;
+      document.getElementById("ovr-display").textContent = `OVR ${ovr}`;
+      document.getElementById("record-display").textContent = `${state.wins}승 ${state.losses}패 (트로피 ${state.trophies}개)`;
+
+      // 경쟁전 티어 박스 업데이트
+      const rankNameEl = document.getElementById("rank-name");
+      rankNameEl.textContent = curRank.name;
+      rankNameEl.style.color = curRank.color;
+
+      if (state.rankIndex === 0) {
+        document.getElementById("rank-rr").textContent = "배치고사 대기 중";
+      } else if (state.rankIndex === 9) {
+        document.getElementById("rank-rr").textContent = `${state.rr} RR (서버 최상위권)`;
+      } else {
+        document.getElementById("rank-rr").textContent = `${state.rr} / 100 RR`;
+      }
+
+      // 다음 목표 텍스트
+      if (state.tierIndex === 0 && state.rankIndex >= 8 && state.age < 15) {
+        document.getElementById("next-goal").textContent = `불멸 이상 달성 완료! 만 15세가 되면 프로팀 아카데미 입단 오퍼가 옵니다. (현재 ${state.age}세)`;
+      } else {
+        document.getElementById("next-goal").textContent = careerTiers[state.tierIndex].goalText;
+      }
+
+      // 메인 버튼 텍스트 전환 (아카데미 입단 전: 경쟁전 돌리기 / 입단 후: 공식 경기 출전)
+      const pTitle = document.getElementById("primary-title");
+      const pDesc = document.getElementById("primary-desc");
+      if (state.tierIndex === 0) {
+        pTitle.textContent = state.rankIndex === 0 ? "🎮 배치고사 5판 치르기 (언랭 탈출)" : `🎮 경쟁전 돌리기 (현재: ${curRank.short})`;
+        pDesc.textContent = "승리 시 티어(RR)와 실전 감각(에임·센스)이 상승합니다 (컨디션 -15)";
+      } else {
+        pTitle.textContent = `🏆 ${careerTiers[state.tierIndex].name} 공식 경기 출전`;
+        pDesc.textContent = "소속 팀으로 라이벌 팀과 공식전을 치릅니다 (승리 시 인지도·스탯 대폭 상승)";
+      }
+
+      ["aim", "sense", "mental", "stamina", "fame"].forEach(key => {
+        state.stats[key] = clamp(state.stats[key]);
+        document.getElementById(`val-${key}`).textContent = state.stats[key];
+        document.getElementById(`bar-${key}`).style.width = `${state.stats[key]}%`;
+      });
+
+      const logBox = document.getElementById("log-box");
+      logBox.innerHTML = state.logs.map(log => 
+        `<div class="log-entry"><span class="log-date">[${log.date}]</span>${log.text}</div>`
+      ).join("");
+
+      localStorage.setItem("val_pro_save_v3", JSON.stringify(state));
+    }
+
+    function takeTurn(actionType) {
+      if (actionType !== 'rest' && state.stats.stamina < 15) {
+        addLog("⚠️ 컨디션이 너무 낮아 집중할 수 없습니다! 휴식을 취하세요.");
+        render();
+        return;
+      }
+
+      const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+      if (actionType === 'primary') {
+        if (state.tierIndex === 0) {
+          playCompetitiveMatch();
+        } else {
+          playOfficialMatch();
+        }
+      } else if (actionType === 'aim') {
+        const gain = rand(3, 5);
+        state.stats.aim += gain;
+        state.stats.stamina -= 15;
+        addLog(`사격장과 데스매치 훈련으로 에임이 +${gain} 상승했습니다.`);
+      } else if (actionType === 'vod') {
+        const gain = rand(3, 5);
+        state.stats.sense += gain;
+        state.stats.stamina -= 10;
+        addLog(`프로 선수들의 플레이 VOD를 분석해 게임 센스가 +${gain} 상승했습니다.`);
+      } else if (actionType === 'stream') {
+        const gain = rand(4, 7);
+        state.stats.fame += gain;
+        state.stats.mental += 2;
+        state.stats.stamina -= 15;
+        if (state.tierIndex === 0) {
+          addLog(`매드무비 영상을 올려 커뮤니티에서 화제가 되었습니다! (인지도 +${gain})`);
+        } else {
+          addLog(`개인 방송에서 하이라이트를 만들며 인지도가 +${gain} 올랐습니다.`);
+        }
+      } else if (actionType === 'rest') {
+        state.stats.stamina += 35;
+        state.stats.mental += 5;
+        addLog(`충분한 휴식과 스트레칭으로 컨디션(+35)을 회복했습니다.`);
+      }
+
+      // 시간 경과 (1개월)
+      state.turn += 1;
+      state.month += 1;
+      if (state.month > 12) {
+        state.month = 1;
+        state.year += 1;
+        state.age += 1;
+        addLog(`🎂 새해가 밝았습니다! 이제 ${state.age}세가 되었습니다.`);
+      }
+
+      // 아카데미 입단 후에도 스탯이 오르면 경쟁전 티어 자연 반영
+      syncCompetitiveRankWithOVR();
+
+      // 승격(팀 오퍼) 체크
+      const gotOffer = checkPromotionOffer();
+
+      // 35% 확률로 돌발 이벤트 발생
+      if (!gotOffer && Math.random() < 0.35) {
+        triggerEvent();
+      }
+
+      render();
+    }
+
+    // 경쟁전(랭크 게임) 진행 로직
+    function playCompetitiveMatch() {
+      const ovr = getOVR();
+      state.stats.stamina -= 15;
+
+      // 1. 언랭 배치고사 처리
+      if (state.rankIndex === 0) {
+        let startRank = 1; // 기본 아이언
+        if (ovr >= 32) startRank = 3;      // 실버
+        else if (ovr >= 26) startRank = 2; // 브론즈
+
+        state.rankIndex = startRank;
+        state.rr = 50;
+        state.stats.aim += 2;
+        state.stats.sense += 2;
+        addLog(`🎯 [배치고사 완료] 첫 티어로 '${competitiveRanks[startRank].name}'을 배정받았습니다!`);
+        return;
+      }
+
+      // 2. 일반 랭크 승급전 로직
+      const reqOvrForNext = competitiveRanks[Math.min(9, state.rankIndex + 1)].minOvr;
+      const winChance = clamp(55 + (ovr - reqOvrForNext) * 3, 25, 85);
+      const isWin = (Math.random() * 100) < winChance;
+
+      if (isWin) {
+        const rrGain = Math.floor(Math.random() * 20) + 25; // +25 ~ +44 RR
+        state.stats.aim += 1;
+        state.stats.sense += 1;
+        gainRankRating(rrGain, true);
+      } else {
+        const rrLoss = Math.floor(Math.random() * 12) + 12; // -12 ~ -23 RR
+        state.rr = Math.max(0, state.rr - rrLoss);
+        state.stats.mental -= 1;
+        addLog(`💦 경쟁전에서 아쉽게 패배했습니다. (-${rrLoss} RR, 현재 ${state.rr} RR)`);
+      }
+    }
+
+    function gainRankRating(amount, logResult = false) {
+      if (state.rankIndex === 0) state.rankIndex = 1;
+      state.rr += amount;
+
+      if (state.rankIndex < 9 && state.rr >= 100) {
+        state.rr -= 100;
+        state.rankIndex += 1;
+        const newRank = competitiveRanks[state.rankIndex];
+        state.stats.fame += (state.rankIndex >= 8) ? 8 : 2;
+        addLog(`🎉 [티어 승급!] 연승을 달리며 '${newRank.name}' 티어로 승급했습니다!`);
+      } else if (logResult) {
+        const curRank = competitiveRanks[state.rankIndex];
+        addLog(`⚔️ 경쟁전 승리! (+${amount} RR, 현재 ${curRank.short} ${state.rr} RR)`);
+      }
+    }
+
+    // 스탯(OVR)이 높아졌는데 티어가 너무 낮으면 자연 보정
+    function syncCompetitiveRankWithOVR() {
+      if (state.rankIndex === 0) return;
+      const ovr = getOVR();
+      for (let i = competitiveRanks.length - 1; i >= 1; i--) {
+        if (ovr >= competitiveRanks[i].minOvr + 6 && state.rankIndex < i) {
+          state.rankIndex = i;
+          state.rr = 20;
+          addLog(`📈 실력이 일취월장하여 '${competitiveRanks[i].name}' 구간에 안착했습니다!`);
+          break;
+        }
+      }
+    }
+
+    // 공식 리그 / 국제전 매치 시뮬레이션 (아카데미 입단 이후)
+    function playOfficialMatch() {
+      const ovr = getOVR();
+      const reg = regionDatabase[state.region];
+      let pool = reg.academy;
+      let isInternational = false;
+
+      if (state.tierIndex === 2) pool = reg.tier2;
+      if (state.tierIndex >= 3) {
+        if (Math.random() < 0.3) {
+          isInternational = true;
+          pool = [
+            ...regionDatabase.PACIFIC.tier1,
+            ...regionDatabase.AMERICAS.tier1,
+            ...regionDatabase.EMEA.tier1,
+            ...regionDatabase.CN.tier1
+          ];
+        } else {
+          pool = reg.tier1;
+        }
+      }
+
+      const candidates = pool.filter(t => t !== state.team);
+      const opponent = candidates[Math.floor(Math.random() * candidates.length)];
+
+      const baseDifficulty = 45 + (state.tierIndex * 11) + (isInternational ? 5 : 0);
+      const winChance = clamp(50 + (ovr - baseDifficulty) * 2.5, 20, 85);
+      const isWin = (Math.random() * 100) < winChance;
+
+      state.stats.stamina -= 20;
+
+      if (isWin) {
+        state.wins += 1;
+        const myScore = 13;
+        const oppScore = Math.floor(Math.random() * 11) + 2;
+        state.stats.aim += 2;
+        state.stats.sense += 2;
+        state.stats.fame += isInternational ? 8 : 4;
+
+        if (isInternational && ovr >= 88 && Math.random() < 0.35) {
+          state.trophies += 1;
+          state.stats.fame += 15;
+          addLog(`🏆 [국제 대회 우승!] ${opponent}를 꺾고 트로피를 들어올렸습니다! (스코어 ${myScore}:${oppScore})`);
+        } else {
+          const tag = isInternational ? "[국제전 승리]" : "[리그 승리]";
+          addLog(`🔥 ${tag} ${opponent} 상대로 ${myScore}:${oppScore} 승리! (에임+2, 센스+2, 인지도 상승)`);
+        }
+      } else {
+        state.losses += 1;
+        const oppScore = 13;
+        const myScore = Math.floor(Math.random() * 11) + 2;
+        state.stats.mental -= 3;
+        state.stats.sense += 1;
+        addLog(`💦 [패배] ${opponent}에게 ${myScore}:${oppScore}로 아쉽게 패배했습니다. (멘탈 -3, 센스 +1)`);
+      }
+    }
+
+    // 티어 승격 시 실제 팀 선택 오퍼 발생
+    function checkPromotionOffer() {
+      const ovr = getOVR();
+      const reg = regionDatabase[state.region];
+
+      // 1단계: 불멸(rankIndex >= 8) 이상 & 만 15세 이상이면 프로팀 아카데미 오퍼
+      if (state.tierIndex === 0 && state.rankIndex >= 8 && state.age >= 15) {
+        offerTeams(1, "📩 프로팀 아카데미 스카우트 제의!", `${state.age}세의 어린 나이에 '${competitiveRanks[state.rankIndex].short}' 티어를 달성하자 프로팀 아카데미에서 입단 테스트 제안을 보냈습니다!`, reg.academy);
+        return true;
+      } 
+      // 2단계: 레디언트(rankIndex === 9) & OVR 68 이상이면 챌린저스(2부) 콜업
+      else if (state.tierIndex === 1 && state.rankIndex === 9 && ovr >= 68) {
+        offerTeams(2, "🔥 챌린저스(2부 리그) 로스터 콜업!", "레디언트 상위권 유지와 아카데미 스크림 활약을 인정받아 챌린저스(2부 리그) 팀에서 영입 오퍼가 왔습니다!", reg.tier2);
+        return true;
+      } 
+      // 3단계: OVR 80 이상이면 VCT 1군 프랜차이즈 입단
+      else if (state.tierIndex === 2 && ovr >= 80) {
+        const otherRegions = Object.keys(regionDatabase).filter(r => r !== state.region);
+        const foreignReg = otherRegions[Math.floor(Math.random() * otherRegions.length)];
+        const foreignTeam = regionDatabase[foreignReg].tier1[0];
+        const choices = [reg.tier1[0], reg.tier1[1], `${foreignTeam} (${foreignReg} 해외 이적)`];
+        offerTeams(3, "🏆 VCT 국제 리그 1군 프랜차이즈 계약 제안!", "마침내 VCT 1군 무대에서 영입 제안이 왔습니다. 어느 팀의 유니폼을 입으시겠습니까?", choices, foreignReg);
+        return true;
+      } 
+      // 4단계: OVR 92 이상이면 챔피언스 우승자 등극
+      else if (state.tierIndex === 3 && ovr >= 92) {
+        state.tierIndex = 4;
+        state.trophies += 1;
+        state.stats.fame = 100;
+        addLog(`👑 [전설 달성] 13세 언랭에서 시작한 ${state.nickname} 선수가 ${state.team} 소속으로 챔피언스 결승 MVP를 차지했습니다!`);
+        return false;
+      }
+      return false;
+    }
+
+    function offerTeams(nextTierIndex, title, text, teamList, foreignReg = null) {
+      const eventBox = document.getElementById("event-box");
+      eventBox.classList.add("offer");
+      document.getElementById("event-title").textContent = title;
+      document.getElementById("event-text").textContent = text;
+
+      const choicesDiv = document.getElementById("event-choices");
+      choicesDiv.innerHTML = "";
+
+      const shuffled = [...teamList].sort(() => 0.5 - Math.random()).slice(0, 3);
+
+      shuffled.forEach(teamChoice => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = `✍️ ${teamChoice} 입단 계약 체결`;
+        btn.onclick = () => {
+          state.tierIndex = nextTierIndex;
+          if (teamChoice.includes("해외 이적") && foreignReg) {
+            state.region = foreignReg;
+            state.team = teamChoice.split(" (")[0];
+            addLog(`✈️ [대형 해외 이적] ${regionDatabase[foreignReg].name}의 명문 '${state.team}' 1군 로스터에 합류했습니다!`);
+          } else {
+            state.team = teamChoice;
+            addLog(`🎉 [${careerTiers[nextTierIndex].name} 입단] '${state.team}'와 정식 계약을 맺었습니다!`);
+          }
+          state.stats.fame += 10;
+          eventBox.classList.remove("active", "offer");
+          setActionButtonsDisabled(false);
+          render();
+        };
+        choicesDiv.appendChild(btn);
+      });
+
+      eventBox.classList.add("active");
+      setActionButtonsDisabled(true);
+    }
+
+    function triggerEvent() {
+      // 15세 미만이고 일반 유저일 때는 중학생 유망주 이벤트 위주로 발생
+      const pool = (state.tierIndex === 0 && state.age < 15) ? youthEvents : proEvents;
+      const ev = pool[Math.floor(Math.random() * pool.length)];
+
+      const eventBox = document.getElementById("event-box");
+      eventBox.classList.remove("offer");
+
+      document.getElementById("event-title").textContent = ev.title;
+      document.getElementById("event-text").textContent = ev.text;
+
+      const choicesDiv = document.getElementById("event-choices");
+      choicesDiv.innerHTML = "";
+
+      ev.choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = choice.text;
+        btn.onclick = () => {
+          const resultMsg = choice.effect(state);
+          addLog(`[이벤트] ${resultMsg}`);
+          eventBox.classList.remove("active");
+          setActionButtonsDisabled(false);
+          syncCompetitiveRankWithOVR();
+          checkPromotionOffer();
+          render();
+        };
+        choicesDiv.appendChild(btn);
+      });
+
+      eventBox.classList.add("active");
+      setActionButtonsDisabled(true);
+    }
+
+    function setActionButtonsDisabled(disabled) {
+      const buttons = document.querySelectorAll(".action-btn");
+      buttons.forEach(b => b.disabled = disabled);
+    }
+
+    function resetGame() {
+      if (confirm("현재 커리어를 초기화하고 13세 언랭부터 다시 시작할까요?")) {
+        localStorage.removeItem("val_pro_save_v3");
+        state = null;
+        document.getElementById("event-box").classList.remove("active", "offer");
+        render();
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>

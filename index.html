@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ROAD TO CHAMPIONS v11 - VCT Live 2D</title>
+  <title>ROAD TO CHAMPIONS v12 - VCT Live 2D</title>
   <style>
     :root {
       --bg-dark: #0f141a;
@@ -33,7 +33,14 @@
       border-radius: 8px; padding: 24px; max-width: 540px; margin: 24px auto; width: 100%;
     }
     .setup-screen h1 { color: var(--accent-red); font-size: 1.5rem; margin-bottom: 6px; }
-    .setup-screen p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; }
+    .engine-badge {
+      display: inline-block; font-size: 0.78rem; font-weight: bold; padding: 4px 10px;
+      border-radius: 4px; margin-bottom: 12px; background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid #ef4444;
+    }
+    .engine-badge.ready {
+      background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: #10b981;
+    }
+    .setup-screen p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 18px; line-height: 1.5; }
     .form-group { margin-bottom: 16px; }
     .form-group label { display: block; font-size: 0.88rem; font-weight: bold; margin-bottom: 6px; }
     .form-group input, .form-group select {
@@ -221,6 +228,7 @@
   <!-- 1. 시작 화면 -->
   <div class="setup-screen" id="setup-screen">
     <h1>ROAD TO CHAMPIONS</h1>
+    <div class="engine-badge" id="engine-status">🔴 스크립트 대기 중 (파일 앱 미리보기가 아닌 웹 브라우저로 열어주세요)</div>
     <p>13세 언랭부터 시작해 경쟁전으로 티어를 올리고, 풀스크린 2D 전술 레이더 중계로 실제 1·2부 프로팀들과 승부를 겨뤄보세요.</p>
     <div class="form-group">
       <label for="input-nickname">선수 닉네임 (인게임 태그)</label>
@@ -244,8 +252,8 @@
         <option value="전략가">煙 전략가 (연막/오더 · 센스 +2, 멘탈 +3)</option>
       </select>
     </div>
-    <button type="button" class="start-btn" id="btn-start-career" onclick="startNewCareer()">13세 언랭부터 커리어 시작하기</button>
-    <button type="button" class="secondary-btn" id="btn-open-hof" onclick="openHallOfFame()">🏛️ 명예의 전당 보기 (역대 내 선수 기록)</button>
+    <button type="button" class="start-btn" onclick="startNewCareer()">13세 언랭부터 커리어 시작하기</button>
+    <button type="button" class="secondary-btn" onclick="openHallOfFame()">🏛️ 명예의 전당 보기 (역대 내 선수 기록)</button>
   </div>
 
   <!-- 2. 풀스크린 VCT 라이브 2D 경기 중계 화면 -->
@@ -451,9 +459,1095 @@
       const b = document.getElementById("err-banner");
       if (b) {
         b.style.display = "block";
-        b.textContent = "⚠️ 스크립트 오류(코드가 끝까지 붙여넣기 되었는지 확인해주세요): " + msg + " (Line " + line + ")";
+        b.textContent = "⚠️ 스크립트 오류: " + msg + " (Line " + line + ")";
       }
     };
 
+    const statusBadge = document.getElementById("engine-status");
+    if (statusBadge) {
+      statusBadge.textContent = "🟢 게임 엔진 정상 작동 중 (v12)";
+      statusBadge.classList.add("ready");
+    }
+
     function safeGet(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
-    function safeSet(key
+    function safeSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+    function safeRemove(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+    const teamsDB = {
+      "무소속": { c: "FA", bg: "#2c3e50", bd: "#95a5a6", tx: "#ecf0f1", p: [] },
+      "DRX": { c: "DRX", bg: "#0b2265", bd: "#00a8ff", tx: "#fff", p: ["MaKo","BuZz","Foxy9","BeYN","Flashback","stax","Rb"] },
+      "Gen.G": { c: "GEN", bg: "#1a1a1a", bd: "#aa8a00", tx: "#f1c40f", p: ["t3xture","Meteor","Munchkin","Karon","Lakia","eKo"] },
+      "T1": { c: "T1", bg: "#1e1e1e", bd: "#e2012d", tx: "#ff4655", p: ["Sayaplayer","iZu","Rossy","xccurate","Carpe","Sylvan"] },
+      "Paper Rex": { c: "PRX", bg: "#2d1441", bd: "#ff2a85", tx: "#ff79c6", p: ["f0rsakeN","Jinggg","something","d4v41","mindfreak","Monyet"] },
+      "ZETA DIVISION": { c: "ZETA", bg: "#111", bd: "#b2bec3", tx: "#fff", p: ["Laz","Dep","SugarZ3ro","hiroronn","Yuran","crow"] },
+      "Team Secret": { c: "TS", bg: "#161616", bd: "#fff", tx: "#fff", p: ["JessieVash","Jremy","invy","NDG","Wild0reoo","Borkum"] },
+      "Talon Esports": { c: "TLN", bg: "#2b0918", bd: "#e84393", tx: "#fd79a8", p: ["Crws","JitBoyS","Governor","ban","Surf","Patiphan"] },
+      "RRQ": { c: "RRQ", bg: "#2c1e05", bd: "#f39c12", tx: "#f1c40f", p: ["fl1pzjder","Tehbotol","Jemkin","Estrella","Lmemore"] },
+      "Nongshim RedForce": { c: "NS", bg: "#3b0d0c", bd: "#e74c3c", tx: "#ff7675", p: ["Persia","Dambi","Francis","Ivy","margaret"] },
+      "Dplus KIA": { c: "DK", bg: "#102a2a", bd: "#00cec9", tx: "#81ecec", p: ["Estrella","exy","Esperanza","allow","Jeong Hi"] },
+      "RIDDLE ORDER": { c: "RDL", bg: "#191924", bd: "#a29bfe", tx: "#fff", p: ["Caedye","Seoldam","yatsuka","JoxJo","Aace"] },
+      "FENNEL": { c: "FL", bg: "#141414", bd: "#dfe6e9", tx: "#fff", p: ["CLZ","SyouTa","Xdll","GON","Derialy"] },
+      "FULL SENSE": { c: "FS", bg: "#331a00", bd: "#e67e22", tx: "#f39c12", p: ["JohnOlsen","PTC","ChAlalala","LAMMYSNAX","Apinya"] },
+      "DRX Prospects": { c: "DRX.A", bg: "#0b2265", bd: "#74b9ff", tx: "#dfe6e9", p: ["Flashback","BeYN","Athan","Flicker","ZynX"] },
+      "T1 Academy": { c: "T1.A", bg: "#1e1e1e", bd: "#ff7675", tx: "#fab1a0", p: ["TenTen","DH","Pkm","Moothie","Carpe"] },
+      "Gen.G Academy": { c: "GEN.A", bg: "#1a1a1a", bd: "#d4af37", tx: "#ffeaa7", p: ["Ash","Suggest","Foxy9","k1Ng","JoxJo"] },
+      "Sentinels": { c: "SEN", bg: "#3b0910", bd: "#ce0037", tx: "#fff", p: ["TenZ","zekken","johnqt","Sacy","Zellsis","pancada"] },
+      "Leviatán": { c: "LEV", bg: "#092635", bd: "#38bdf8", tx: "#7dd3fc", p: ["aspas","kiNgg","Mazino","tex","C0M"] },
+      "G2 Esports": { c: "G2", bg: "#18181b", bd: "#ef4444", tx: "#fff", p: ["leaf","trent","valyn","JonahP","icy"] },
+      "LOUD": { c: "LOUD", bg: "#062c13", bd: "#10b981", tx: "#34d399", p: ["Less","saadhak","cauanzin","tuyz","pANcada"] },
+      "NRG": { c: "NRG", bg: "#111", bd: "#ff4d4d", tx: "#fff", p: ["Ethan","Demon1","Marved","Victor","crashies","FNS","s0m"] },
+      "100 Thieves": { c: "100T", bg: "#2b0a0a", bd: "#dc2626", tx: "#fff", p: ["Cryocells","Asuna","eeiu","Boostio","bang"] },
+      "Cloud9": { c: "C9", bg: "#0c2d48", bd: "#0ea5e9", tx: "#7dd3fc", p: ["OXY","vanity","Xeppaa","moose","runi"] },
+      "KRÜ Esports": { c: "KRU", bg: "#31102f", bd: "#ec4899", tx: "#f472b6", p: ["keznit","Melser","Shyy","Klaus","heat"] },
+      "M80": { c: "M80", bg: "#092b24", bd: "#14b8a6", tx: "#5eead4", p: ["koalanoob","NiSMO","Zander","BcJ","johnqt"] },
+      "Moist x Shopify": { c: "MxS", bg: "#132a46", bd: "#60a5fa", tx: "#93c5fd", p: ["brawk","flyuh","sym","thief","mada"] },
+      "Oxygen Esports": { c: "OXG", bg: "#062c22", bd: "#2dd4bf", tx: "#99f6e4", p: ["skuba","verno","Reduxx","dapr","Mitch"] },
+      "TSM": { c: "TSM", bg: "#111", bd: "#fff", tx: "#fff", p: ["Wardell","Subroza","corey","gMd","seven"] },
+      "2Game Esports": { c: "2G", bg: "#1e1b4b", bd: "#818cf8", tx: "#c7d2fe", p: ["silentzz","zap","pryze","lz","spikeziN"] },
+      "Sentinels Academy": { c: "SEN.A", bg: "#3b0910", bd: "#ff7675", tx: "#ffeaa7", p: ["Reduxx","curry","nightz","N4RRATE","verno"] },
+      "Cloud9 Academy": { c: "C9.A", bg: "#0c2d48", bd: "#38bdf8", tx: "#bae6fd", p: ["OXY","Jakee","qpert","wippie","curry"] },
+      "Fnatic": { c: "FNC", bg: "#2e1a05", bd: "#ff5900", tx: "#ff8c00", p: ["Derke","Alfajer","Boaster","Chronicle","Leo"] },
+      "Team Heretics": { c: "TH", bg: "#2b1d0e", bd: "#d97706", tx: "#fbbf24", p: ["Wo0t","RieNs","benjyfishy","Boo","MiniBoo","paTiTek"] },
+      "Karmine Corp": { c: "KC", bg: "#082032", bd: "#3b82f6", tx: "#93c5fd", p: ["N4RRATE","marteen","Magnum","sh1n","tomaszy","ScreaM"] },
+      "Team Vitality": { c: "VIT", bg: "#2e2605", bd: "#eab308", tx: "#fde047", p: ["Sayf","trexx","Kicks","ceNder","runneR"] },
+      "FUT Esports": { c: "FUT", bg: "#291509", bd: "#f97316", tx: "#fdba74", p: ["cNed","qRaxs","AtaKaptan","mrFaliN","yetujey"] },
+      "NAVI": { c: "NAVI", bg: "#292504", bd: "#facc15", tx: "#fef08a", p: ["Shao","SUYGETSU","Zyppan","ANGE1","ardiis"] },
+      "Team Liquid": { c: "TL", bg: "#0a192f", bd: "#38bdf8", tx: "#e2e8f0", p: ["Jamppi","nAts","Enzo","Keiko","Mistic"] },
+      "Apeks": { c: "APK", bg: "#2d1606", bd: "#ea580c", tx: "#fed7aa", p: ["Kaajak","soulcas","hype","AvovA","MOLSI"] },
+      "Joblife": { c: "JL", bg: "#082f49", bd: "#0284c7", tx: "#bae6fd", p: ["kamyk","RobbieBk","mikee","doma","Enzo"] },
+      "KPI Gaming": { c: "KPI", bg: "#062c1e", bd: "#059669", tx: "#a7f3d0", p: ["B1SK","Insider","jonba","YuNo","shhhack"] },
+      "FOKUS": { c: "FKS", bg: "#1e293b", bd: "#94a3b8", tx: "#f8fafc", p: ["YaBoiLewis","Jugi","kpiz","Lime","bucher"] },
+      "Fnatic Academy": { c: "FNC.A", bg: "#2e1a05", bd: "#ffa94d", tx: "#ffd8a8", p: ["Kaajak","doma","BraveAF","otom","Moe40"] },
+      "Team Heretics Academy": { c: "TH.A", bg: "#2b1d0e", bd: "#f59e0b", tx: "#fde68a", p: ["MiniBoo","Wo0t","benjyfishy","Weber","Lowel"] },
+      "EDward Gaming": { c: "EDG", bg: "#2b0909", bd: "#ef4444", tx: "#fca5a5", p: ["ZmjjKK","Smoggy","CHICHOO","nobody","S1Mon","Haodong"] },
+      "FunPlus Phoenix": { c: "FPX", bg: "#310d0d", bd: "#dc2626", tx: "#fde047", p: ["Life","AAAAY","BerLIN","Autumn","Lysoar"] },
+      "Trace Esports": { c: "TE", bg: "#0b2538", bd: "#06b6d4", tx: "#a5f3fc", p: ["Kai","FengF","Biank","heybay","LuoK1ng"] },
+      "Bilibili Gaming": { c: "BLG", bg: "#0c283d", bd: "#38bdf8", tx: "#f472b6", p: ["whzy","Knight","Biank","Yosemite","nephh"] },
+      "Wolves Esports": { c: "WOL", bg: "#2b2105", bd: "#d97706", tx: "#fcd34d", p: ["Spring","SiuFatBB","pl1xx","aluba","Yuicaw"] },
+      "JDG Esports": { c: "JDG", bg: "#2b090c", bd: "#e11d48", tx: "#fda4af", p: ["Viva","stew","jkuro","YiHao","Z1yan"] },
+      "Dragon Ranger Gaming": { c: "DRG", bg: "#062c1e", bd: "#10b981", tx: "#6ee7b7", p: ["Vo0kashu","Nicc","TZH","Shion7","TvirusLuke"] },
+      "Rare Atom": { c: "RA", bg: "#1e1b4b", bd: "#6366f1", tx: "#c7d2fe", p: ["stew","Viva","yoman","MarT1n","Z1yan"] },
+      "Attacking Soul": { c: "ASE", bg: "#291509", bd: "#f97316", tx: "#fed7aa", p: ["Life","hfmi0dzjc9z7","Monk","YHchen","Bunt"] },
+      "TYLOO": { c: "TYL", bg: "#2b0909", bd: "#dc2626", tx: "#fca5a5", p: ["Ninebody","Scales","Eren","Coldfish","Slowly"] },
+      "EDG Youth": { c: "EDG.Y", bg: "#2b0909", bd: "#f87171", tx: "#fecaca", p: ["S1Mon","Jieni7","WoodAy1","Lizhi","Muggle"] },
+      "FPX Academy": { c: "FPX.A", bg: "#310d0d", bd: "#f87171", tx: "#fef08a", p: ["Autumn","Nizzy","TZH","TangWA","XiaoJue"] }
+    };
+
+    const regionDatabase = {
+      PACIFIC: {
+        name: "VCT PACIFIC",
+        academy: ["DRX Prospects", "T1 Academy", "Gen.G Academy"],
+        tier2: ["Nongshim RedForce", "Dplus KIA", "RIDDLE ORDER", "FENNEL", "FULL SENSE"],
+        tier1: ["DRX", "Gen.G", "T1", "Paper Rex", "ZETA DIVISION", "Team Secret", "Talon Esports", "RRQ"]
+      },
+      AMERICAS: {
+        name: "VCT AMERICAS",
+        academy: ["Sentinels Academy", "Cloud9 Academy"],
+        tier2: ["M80", "Moist x Shopify", "Oxygen Esports", "TSM", "2Game Esports"],
+        tier1: ["Sentinels", "Leviatán", "G2 Esports", "LOUD", "NRG", "100 Thieves", "Cloud9", "KRÜ Esports"]
+      },
+      EMEA: {
+        name: "VCT EMEA",
+        academy: ["Fnatic Academy", "Team Heretics Academy"],
+        tier2: ["Apeks", "Joblife", "KPI Gaming", "FOKUS"],
+        tier1: ["Fnatic", "Team Heretics", "Karmine Corp", "Team Vitality", "FUT Esports", "NAVI", "Team Liquid"]
+      },
+      CN: {
+        name: "VCT CN",
+        academy: ["EDG Youth", "FPX Academy"],
+        tier2: ["Rare Atom", "Attacking Soul", "TYLOO"],
+        tier1: ["EDward Gaming", "FunPlus Phoenix", "Trace Esports", "Bilibili Gaming", "Wolves Esports", "JDG Esports", "Dragon Ranger Gaming"]
+      }
+    };
+
+    const agentCatalog = [
+      { name: "제트", role: "타격대", color: "#38bdf8", short: "JET" },
+      { name: "레이즈", role: "타격대", color: "#f97316", short: "RAZ" },
+      { name: "요루", role: "타격대", color: "#6366f1", short: "YOR" },
+      { name: "소바", role: "척후대", color: "#60a5fa", short: "SOV" },
+      { name: "스카이", role: "척후대", color: "#22c55e", short: "SKY" },
+      { name: "페이드", role: "척후대", color: "#a855f7", short: "FAD" },
+      { name: "오멘", role: "전략가", color: "#818cf8", short: "OMN" },
+      { name: "바이퍼", role: "전략가", color: "#10b981", short: "VIP" },
+      { name: "클로브", role: "전략가", color: "#ec4899", short: "CLV" },
+      { name: "사이퍼", role: "감시자", color: "#e2e8f0", short: "CYP" },
+      { name: "킬조이", role: "감시자", color: "#facc15", short: "KJ" }
+    ];
+
+    function getAgentForSlot(slotIdx, preferredRole) {
+      if (slotIdx === 0 && preferredRole) {
+        const pool = agentCatalog.filter(a => a.role === preferredRole);
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+      const roleOrder = ["타격대", "척후대", "전략가", "감시자", "타격대"];
+      const pool = agentCatalog.filter(a => a.role === roleOrder[slotIdx % 5]);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function getTeamLogoHTML(teamName, size = 40) {
+      const v = teamsDB[teamName] || { c: (teamName || "PRO").substring(0, 3).toUpperCase(), bg: "#1e293b", bd: "#00e5ff", tx: "#fff" };
+      const fs = v.c.length >= 5 ? 11 : (v.c.length === 4 ? 13 : 15);
+      return `<svg width="${size}" height="${size}" viewBox="0 0 60 60" style="flex-shrink:0;">
+        <polygon points="30,3 55,16 55,44 30,57 5,44 5,16" fill="${v.bg}" stroke="${v.bd}" stroke-width="3.5" />
+        <text x="30" y="35" text-anchor="middle" fill="${v.tx}" font-size="${fs}" font-weight="900" font-family="sans-serif">${v.c}</text>
+      </svg>`;
+    }
+
+    function getTeamFivePlayers(teamName) {
+      const entry = teamsDB[teamName];
+      if (entry && entry.p && entry.p.length > 0) return [...entry.p].sort(() => 0.5 - Math.random()).slice(0, 5);
+      return ["XuNa", "Meteor", "INTRO", "Pkm", "Wolverine"];
+    }
+
+    function assignTeammatesForTeam(teamName) {
+      const entry = teamsDB[teamName];
+      if (entry && entry.p && entry.p.length >= 4) return [...entry.p].sort(() => 0.5 - Math.random()).slice(0, 4);
+      return ["Jinggg", "invy", "f0rsakeN", "d4v41"];
+    }
+
+    function pickRandomT2Star(regionKey, excludeList) {
+      const reg = regionDatabase[regionKey];
+      let pool = [];
+      [...reg.tier2, ...reg.tier1].forEach(t => { if (teamsDB[t]) pool.push(...teamsDB[t].p); });
+      const filtered = pool.filter(p => !excludeList.includes(p));
+      return filtered.length ? filtered[Math.floor(Math.random() * filtered.length)] : "SuperStar";
+    }
+
+    const competitiveRanks = [
+      { name: "⬜ 언랭", short: "언랭", color: "#a4b0be", minOvr: 0 },
+      { name: "⬛ 아이언", short: "아이언", color: "#7f8fa6", minOvr: 18 },
+      { name: "🟫 브론즈", short: "브론즈", color: "#cd7f32", minOvr: 23 },
+      { name: "⬜ 실버", short: "실버", color: "#dcdde1", minOvr: 28 },
+      { name: "🟨 골드", short: "골드", color: "#fbc531", minOvr: 34 },
+      { name: "🟦 플래티넘", short: "플래티넘", color: "#00a8ff", minOvr: 40 },
+      { name: "🟪 다이아몬드", short: "다이아몬드", color: "#9c88ff", minOvr: 46 },
+      { name: "🟩 초월자", short: "초월자", color: "#4cd137", minOvr: 52 },
+      { name: "🟥 불멸", short: "불멸", color: "#e84118", minOvr: 58 },
+      { name: "✨ 레디언트", short: "레디언트", color: "#ffeaa7", minOvr: 65 }
+    ];
+
+    const careerTiers = ["일반 유저", "아카데미 연습생", "챌린저스(2부)", "VCT 1군 로스터"];
+
+    const mapBlueprints = {
+      "Bind": {
+        hasTP: true,
+        sites: [{ name: "A", x: 225, y: 145, r: 42 }, { name: "B", x: 545, y: 145, r: 42 }],
+        defSpawn: { x: 380, y: 52 }, atkSpawn: { x: 380, y: 382 },
+        corridors: [
+          { x: 315, y: 28, w: 130, h: 48 }, { x: 255, y: 55, w: 80, h: 45 }, { x: 430, y: 55, w: 80, h: 45 },
+          { x: 165, y: 95, w: 135, h: 95 }, { x: 112, y: 130, w: 53, h: 135 }, { x: 245, y: 190, w: 55, h: 95 },
+          { x: 475, y: 95, w: 135, h: 95 }, { x: 455, y: 190, w: 55, h: 80 }, { x: 560, y: 190, w: 90, h: 120 },
+          { x: 300, y: 245, w: 165, h: 75 }, { x: 112, y: 265, w: 188, h: 55 }, { x: 465, y: 270, w: 185, h: 55 },
+          { x: 165, y: 350, w: 430, h: 52 }, { x: 195, y: 315, w: 65, h: 40 }, { x: 505, y: 315, w: 65, h: 40 }
+        ],
+        pillars: [{ x: 215, y: 132, w: 22, h: 24 }, { x: 535, y: 132, w: 22, h: 24 }],
+        lanes: {
+          A: [{ x: 225, y: 365 }, { x: 225, y: 290 }, { x: 270, y: 230 }, { x: 230, y: 155 }],
+          B: [{ x: 535, y: 365 }, { x: 535, y: 295 }, { x: 482, y: 225 }, { x: 540, y: 155 }],
+          MID: [{ x: 380, y: 365 }, { x: 380, y: 280 }, { x: 270, y: 245 }, { x: 235, y: 165 }]
+        },
+        smokes: { A: [{ x: 285, y: 110, r: 26 }, { x: 195, y: 175, r: 24 }], B: [{ x: 485, y: 105, r: 26 }, { x: 585, y: 185, r: 24 }] }
+      },
+      "Ascent": {
+        hasTP: false,
+        sites: [{ name: "A", x: 195, y: 135, r: 42 }, { name: "B", x: 565, y: 135, r: 42 }],
+        defSpawn: { x: 380, y: 50 }, atkSpawn: { x: 380, y: 385 },
+        corridors: [
+          { x: 300, y: 26, w: 160, h: 46 }, { x: 240, y: 52, w: 70, h: 48 }, { x: 450, y: 52, w: 70, h: 48 },
+          { x: 140, y: 88, w: 130, h: 95 }, { x: 490, y: 88, w: 130, h: 95 }, { x: 175, y: 183, w: 55, h: 110 },
+          { x: 530, y: 183, w: 55, h: 110 }, { x: 325, y: 125, w: 110, h: 175 }, { x: 270, y: 145, w: 55, h: 45 },
+          { x: 435, y: 165, w: 55, h: 45 }, { x: 150, y: 293, w: 460, h: 45 }, { x: 210, y: 355, w: 340, h: 48 },
+          { x: 350, y: 335, w: 60, h: 25 }
+        ],
+        pillars: [{ x: 185, y: 125, w: 20, h: 20 }, { x: 555, y: 125, w: 20, h: 20 }, { x: 368, y: 200, w: 24, h: 24 }],
+        lanes: {
+          A: [{ x: 202, y: 365 }, { x: 202, y: 250 }, { x: 202, y: 150 }],
+          B: [{ x: 558, y: 365 }, { x: 558, y: 250 }, { x: 558, y: 150 }],
+          MID: [{ x: 380, y: 365 }, { x: 380, y: 255 }, { x: 380, y: 165 }, { x: 295, y: 155 }]
+        },
+        smokes: { A: [{ x: 265, y: 115, r: 26 }, { x: 285, y: 165, r: 24 }], B: [{ x: 495, y: 115, r: 26 }, { x: 465, y: 185, r: 24 }] }
+      },
+      "Haven": {
+        hasTP: false,
+        sites: [{ name: "A", x: 165, y: 135, r: 38 }, { name: "B", x: 380, y: 165, r: 35 }, { name: "C", x: 595, y: 135, r: 38 }],
+        defSpawn: { x: 380, y: 48 }, atkSpawn: { x: 380, y: 385 },
+        corridors: [
+          { x: 280, y: 26, w: 200, h: 44 }, { x: 205, y: 50, w: 80, h: 45 }, { x: 475, y: 50, w: 80, h: 45 },
+          { x: 115, y: 88, w: 115, h: 90 }, { x: 335, y: 125, w: 90, h: 80 }, { x: 530, y: 88, w: 115, h: 90 },
+          { x: 145, y: 178, w: 50, h: 120 }, { x: 355, y: 205, w: 50, h: 95 }, { x: 565, y: 178, w: 50, h: 120 },
+          { x: 455, y: 160, w: 75, h: 55 }, { x: 130, y: 295, w: 500, h: 45 }, { x: 220, y: 355, w: 320, h: 48 },
+          { x: 350, y: 335, w: 60, h: 25 }
+        ],
+        pillars: [{ x: 158, y: 128, w: 18, h: 18 }, { x: 372, y: 158, w: 18, h: 18 }, { x: 588, y: 128, w: 18, h: 18 }],
+        lanes: {
+          A: [{ x: 170, y: 365 }, { x: 170, y: 240 }, { x: 165, y: 145 }],
+          B: [{ x: 590, y: 365 }, { x: 590, y: 240 }, { x: 595, y: 145 }],
+          MID: [{ x: 380, y: 365 }, { x: 380, y: 255 }, { x: 380, y: 170 }]
+        },
+        smokes: { A: [{ x: 225, y: 105, r: 24 }, { x: 195, y: 165, r: 22 }], B: [{ x: 535, y: 105, r: 24 }, { x: 495, y: 180, r: 22 }] }
+      }
+    };
+
+    const mapPoolNames = ["Bind", "Ascent", "Haven"];
+    let state = safeGet("val_pro_save_v12");
+    let sim = null;
+    let animFrameId = null;
+
+    function clamp(val, min = 0, max = 100) { return Math.max(min, Math.min(max, val)); }
+    function getOVR() { return Math.round((state.stats.aim * 0.45) + (state.stats.sense * 0.35) + (state.stats.mental * 0.20)); }
+    function addLog(text) { state.logs.unshift({ date: `${state.year}.${String(state.month).padStart(2, '0')}`, text }); }
+
+    function startNewCareer() {
+      const nickInput = document.getElementById("input-nickname");
+      const regInput = document.getElementById("input-region");
+      const roleInput = document.getElementById("input-role");
+
+      const nickname = (nickInput && nickInput.value.trim()) || "VANGUARD";
+      const region = (regInput && regInput.value) || "PACIFIC";
+      const role = (roleInput && roleInput.value) || "타격대";
+
+      let baseStats = { aim: 20, sense: 19, mental: 55, stamina: 100, fame: 0 };
+      if (role === "타격대") baseStats.aim += 3;
+      if (role === "척후대") baseStats.sense += 3;
+      if (role === "감시자") baseStats.mental += 5;
+      if (role === "전략가") { baseStats.sense += 2; baseStats.mental += 3; }
+
+      state = {
+        nickname, region, role,
+        turn: 1, year: 2026, month: 3, age: 13,
+        rankIndex: 0, peakRankIndex: 0, rr: 0, rankedStreak: 0,
+        team: "무소속", teammates: [], teamHistory: ["무소속"], tierIndex: 0,
+        wins: 0, losses: 0, totalKills: 0, totalDeaths: 0, totalAssists: 0,
+        stats: baseStats, teamBuff: 0,
+        season: { qualMasters1: false, qualMasters2: false, qualChampions: false, tourneyRound: 0 },
+        trophies: { kickoff: 0, stage1: 0, stage2: 0, masters: 0, champions: 0, ascension: 0, academy: 0 },
+        logs: [{ date: "2026.03", text: `13세 '${nickname}' 선수의 커리어가 시작되었습니다! 스크림(2D 라이브 경기)이나 경쟁전을 선택해 보세요.` }]
+      };
+      sim = null;
+      render();
+    }
+
+    function getMentalStateInfo(mental) {
+      if (mental >= 80) return { label: "🔥 최상 (효율↑)", bg: "rgba(46, 204, 113, 0.2)", color: "#2ecc71" };
+      if (mental >= 50) return { label: "⚖️ 안정 (정상)", bg: "rgba(52, 152, 219, 0.2)", color: "#38bdf8" };
+      if (mental >= 30) return { label: "⚠️ 불안 (둔화)", bg: "rgba(241, 196, 15, 0.2)", color: "#f1c40f" };
+      return { label: "💀 멘탈 붕괴 (역성장 위험)", bg: "rgba(255, 70, 85, 0.25)", color: "#ff4655" };
+    }
+
+    function applyTrainingGain(statKey, statKoreanName) {
+      const curVal = state.stats[statKey];
+      const mVal = state.stats.mental;
+      if (mVal < 30) {
+        const dropChance = (30 - mVal) * 2.5 + 25;
+        if (Math.random() * 100 < dropChance) {
+          const dropAmt = mVal < 15 ? 2 : 1;
+          state.stats[statKey] = Math.max(10, curVal - dropAmt);
+          addLog(`💀 [멘탈 붕괴 슬럼프!] 극심한 틸트 상태로 훈련에 집중하지 못해 ${statKoreanName}이(가) -${dropAmt} 하락했습니다!`);
+        } else {
+          addLog(`⚠️ 멘탈이 불안정해 ${statKoreanName} 훈련 효과가 전혀 없었습니다. (+0)`);
+        }
+        return;
+      }
+      let gain = 1;
+      if (curVal < 40) gain = Math.random() < 0.75 ? 2 : 3;
+      else if (curVal < 60) gain = Math.random() < 0.55 ? 2 : 1;
+      else if (curVal < 78) gain = Math.random() < 0.25 ? 2 : 1;
+      else if (curVal < 88) gain = Math.random() < 0.70 ? 1 : 0;
+      else gain = Math.random() < 0.35 ? 1 : 0;
+
+      if (mVal >= 80) {
+        gain += 1;
+        state.stats[statKey] = Math.min(99, curVal + gain);
+        addLog(`🔥 [강철 멘탈 집중!] 최상의 멘탈로 훈련 효율이 폭발해 ${statKoreanName} +${gain} 상승! (현재 ${state.stats[statKey]})`);
+      } else if (mVal < 50) {
+        gain = Math.max(0, gain - 1);
+        state.stats[statKey] = Math.min(99, curVal + gain);
+        addLog(gain > 0 ? `⚠️ 멘탈이 다소 흔들려 훈련 효율이 떨어졌습니다. ${statKoreanName} +${gain} 상승` : `⚠️ 마음이 조급해 훈련 성과가 나오지 않았습니다. (${statKoreanName} +0)`);
+      } else {
+        state.stats[statKey] = Math.min(99, curVal + gain);
+        addLog(gain > 0 ? `훈련을 마쳐 ${statKoreanName} +${gain} 상승했습니다. (현재 ${state.stats[statKey]})` : `최상위권 벽에 부딪혀 이번 달 ${statKoreanName} 수치가 제자리걸음했습니다. (+0)`);
+      }
+    }
+
+    function getCurrentScheduleInfo() {
+      if (state.tierIndex === 0) {
+        return { hasTourney: false, stageTitle: "🎮 개인 랭크 시즌 (아마추어)", qualInfo: "경쟁전 승리로 불멸 달성 + 만 15세 + OVR 52 시 프로팀 아카데미 오퍼", tourneyTitle: "", tourneyDesc: "", tourneyType: "RANKED", difficulty: 0 };
+      }
+      const m = state.month, rStep = state.season.tourneyRound;
+      const roundLabel = rStep === 0 ? "예선/정규" : (rStep === 1 ? "4강 플레이오프" : "🏆 결승전");
+      if (state.tierIndex === 1) {
+        return { hasTourney: true, stageTitle: `🎓 아카데미 리그 (${roundLabel})`, qualInfo: "경쟁전 레디언트 달성 & OVR 65 시 챌린저스(2부) 콜업 오퍼", tourneyTitle: `🏆 아카데미 리그 ${roundLabel} 출전 (2D 라이브)`, tourneyDesc: "풀스크린 2D 전술 레이더 중계 경기 진행", tourneyType: "ACADEMY", difficulty: 52 + (rStep * 3) };
+      }
+      if (state.tierIndex === 2) {
+        if (m === 2 || m === 3) return { hasTourney: true, stageTitle: `🔥 챌린저스 스플릿 1 (${roundLabel})`, qualInfo: "레디언트 & OVR 76 달성 시 1군 영입 오퍼", tourneyTitle: `🏆 챌린저스 스플릿 1 ${roundLabel} 출전`, tourneyDesc: "풀스크린 2D 전술 레이더 경기 진행", tourneyType: "STAGE1", difficulty: 64 + (rStep * 3) };
+        if (m === 5 || m === 6) return { hasTourney: true, stageTitle: `🔥 챌린저스 스플릿 2 (${roundLabel})`, qualInfo: "우승 시 7월 어센션(1군 승격전) 진출!", tourneyTitle: `🏆 챌린저스 스플릿 2 ${roundLabel} 출전`, tourneyDesc: "풀스크린 2D 전술 레이더 경기 진행", tourneyType: "STAGE2", difficulty: 66 + (rStep * 3) };
+        if (m === 7 || m === 8) return { hasTourney: true, stageTitle: `🚀 VCT 어센션 승격전 (${roundLabel})`, qualInfo: "결승 우승 시 팀과 함께 VCT 1군 리그 승격!", tourneyTitle: `🏆 어센션 승격전 ${roundLabel} 출전`, tourneyDesc: "1군 승격이 걸린 운명의 토너먼트", tourneyType: "ASCENSION", difficulty: 70 + (rStep * 4) };
+        return { hasTourney: false, stageTitle: "🛠️ 챌린저스 비시즌 / 스크림 기간", qualInfo: "스크림(2D 경기), 경쟁전, 훈련과 멘탈 관리를 진행하세요.", tourneyTitle: "", tourneyDesc: "", tourneyType: "OFF", difficulty: 0 };
+      }
+      const regName = regionDatabase[state.region].name;
+      if (m === 2) return { hasTourney: true, stageTitle: `⚡ ${regName} 킥오프 (${roundLabel})`, qualInfo: "결승 우승 시 3월 마스터스 1 진출 확정!", tourneyTitle: `🏆 VCT 킥오프 ${roundLabel} 출전`, tourneyDesc: "풀스크린 2D 전술 레이더 경기 진행", tourneyType: "KICKOFF", difficulty: 74 + (rStep * 3) };
+      if (m === 3) return state.season.qualMasters1 ? { hasTourney: true, stageTitle: `🌐 VCT 마스터스 1 (국제전 · ${roundLabel})`, qualInfo: "전 세계 강팀들이 모이는 첫 국제 대회!", tourneyTitle: `🌐 마스터스 1 ${roundLabel} 출전`, tourneyDesc: "국제전 트로피에 도전합니다!", tourneyType: "MASTERS", difficulty: 80 + (rStep * 3) } : { hasTourney: false, stageTitle: "📺 마스터스 1 진행 중 (미진출)", qualInfo: "4월 스테이지 1을 대비해 기량과 멘탈을 다듬으세요.", tourneyTitle: "", tourneyDesc: "", tourneyType: "OFF", difficulty: 0 };
+      if (m === 4 || m === 5) return { hasTourney: true, stageTitle: `🥇 ${regName} 스테이지 1 (${roundLabel})`, qualInfo: "결승 우승 시 6월 마스터스 2 진출!", tourneyTitle: `🏆 VCT 스테이지 1 ${roundLabel} 출전`, tourneyDesc: "풀스크린 2D 전술 레이더 경기 진행", tourneyType: "STAGE1", difficulty: 76 + (rStep * 3) };
+      if (m === 6) return state.season.qualMasters2 ? { hasTourney: true, stageTitle: `🌐 VCT 마스터스 2 (국제전 · ${roundLabel})`, qualInfo: "챔피언스 직전 마지막 국제 메이저 대회!", tourneyTitle: `🌐 마스터스 2 ${roundLabel} 출전`, tourneyDesc: "국제전 트로피에 도전합니다!", tourneyType: "MASTERS", difficulty: 82 + (rStep * 3) } : { hasTourney: false, stageTitle: "📺 마스터스 2 진행 중 (미진출)", qualInfo: "7월 스테이지 2에서 챔피언스 티켓을 노리세요.", tourneyTitle: "", tourneyDesc: "", tourneyType: "OFF", difficulty: 0 };
+      if (m === 7) return { hasTourney: true, stageTitle: `🔥 ${regName} 스테이지 2 (${roundLabel})`, qualInfo: "결승 우승 시 8월 월드 챔피언스 진출 확정!", tourneyTitle: `🏆 VCT 스테이지 2 ${roundLabel} 출전`, tourneyDesc: "챔피언스 티켓이 걸린 마지막 관문", tourneyType: "STAGE2", difficulty: 78 + (rStep * 3) };
+      if (m === 8) return state.season.qualChampions ? { hasTourney: true, stageTitle: `👑 발로란트 챔피언스 (${roundLabel})`, qualInfo: "1년 중 가장 권위 있는 세계 최고 무대!", tourneyTitle: `👑 챔피언스 ${roundLabel} 출전`, tourneyDesc: "세계 챔피언 트로피까지 단 몇 걸음!", tourneyType: "CHAMPIONS", difficulty: 85 + (rStep * 3) } : { hasTourney: false, stageTitle: "📺 챔피언스 진행 중 (미진출)", qualInfo: "다음 시즌을 대비해 기량을 갈고닦으세요.", tourneyTitle: "", tourneyDesc: "", tourneyType: "OFF", difficulty: 0 };
+      return { hasTourney: false, stageTitle: "💼 스토브리그 / 오프시즌 (9월~1월)", qualInfo: "스크림(2D 경기), 경쟁전, 훈련, 영입 요청을 진행하세요.", tourneyTitle: "", tourneyDesc: "", tourneyType: "OFF", difficulty: 0 };
+    }
+
+    function render() {
+      const setupEl = document.getElementById("setup-screen");
+      const gameEl = document.getElementById("game-screen");
+      const matchEl = document.getElementById("vct-match-screen");
+
+      if (!state) {
+        setupEl.style.display = "block";
+        gameEl.style.display = "none";
+        matchEl.classList.remove("active");
+        return;
+      }
+
+      if (sim) {
+        setupEl.style.display = "none";
+        gameEl.style.display = "none";
+        matchEl.classList.add("active");
+        return;
+      }
+
+      setupEl.style.display = "none";
+      matchEl.classList.remove("active");
+      gameEl.style.display = "flex";
+
+      const ovr = getOVR();
+      const curRank = competitiveRanks[state.rankIndex];
+      const sched = getCurrentScheduleInfo();
+      const mInfo = getMentalStateInfo(state.stats.mental);
+
+      document.getElementById("header-team-logo").innerHTML = getTeamLogoHTML(state.team, 44);
+      document.getElementById("player-info").textContent = `${state.nickname} (${state.age}세 · ${state.role}) | 소속: ${state.team}`;
+      document.getElementById("region-display").textContent = regionDatabase[state.region].name;
+      document.getElementById("date-display").textContent = `${state.year}년 ${state.month}월`;
+      document.getElementById("header-rank-display").textContent = curRank.short;
+      document.getElementById("header-rank-display").style.color = curRank.color;
+      document.getElementById("tier-display").textContent = careerTiers[state.tierIndex];
+      document.getElementById("ovr-display").textContent = `OVR ${ovr}`;
+
+      const kdRatio = state.totalDeaths > 0 ? (state.totalKills / state.totalDeaths).toFixed(2) : state.totalKills.toFixed(2);
+      document.getElementById("record-display").textContent = `${state.wins}승 ${state.losses}패`;
+      document.getElementById("career-kd").textContent = `${kdRatio} (${state.totalKills}K ${state.totalDeaths}D)`;
+
+      const mPill = document.getElementById("mental-status-pill");
+      mPill.textContent = mInfo.label;
+      mPill.style.background = mInfo.bg;
+      mPill.style.color = mInfo.color;
+
+      const rosterBox = document.getElementById("roster-box");
+      if (state.tierIndex >= 1 && state.teammates && state.teammates.length > 0) {
+        rosterBox.style.display = "block";
+        document.getElementById("roster-team-code").textContent = (teamsDB[state.team] && teamsDB[state.team].c) || "PRO";
+        document.getElementById("roster-tags").innerHTML = `<span class="player-tag me">★ ${state.nickname}</span>` + state.teammates.map(tm => `<span class="player-tag">${tm}</span>`).join("");
+      } else {
+        rosterBox.style.display = "none";
+      }
+
+      document.getElementById("season-stage-text").textContent = sched.stageTitle;
+      document.getElementById("season-qual-text").textContent = sched.qualInfo;
+
+      document.getElementById("rank-name").textContent = curRank.name;
+      document.getElementById("rank-name").style.color = curRank.color;
+      document.getElementById("rank-rr").textContent = state.rankIndex === 0 ? "배치 대기" : (state.rankIndex === 9 ? `${state.rr} RR (레디언트)` : `${state.rr}/100 RR`);
+
+      document.getElementById("tr-champions").textContent = state.trophies.champions;
+      document.getElementById("tr-masters").textContent = state.trophies.masters;
+      document.getElementById("tr-stage").textContent = state.trophies.stage1 + state.trophies.stage2;
+      document.getElementById("tr-kickoff").textContent = state.trophies.kickoff;
+      document.getElementById("tr-ascension").textContent = state.trophies.ascension;
+      document.getElementById("tr-academy").textContent = state.trophies.academy;
+
+      const btnTourney = document.getElementById("btn-tourney");
+      if (sched.hasTourney) {
+        btnTourney.style.display = "block";
+        document.getElementById("tourney-title").textContent = sched.tourneyTitle;
+        document.getElementById("tourney-desc").textContent = sched.tourneyDesc;
+      } else {
+        btnTourney.style.display = "none";
+      }
+
+      document.getElementById("ranked-title").textContent = state.rankIndex === 0
+        ? "🎮 경쟁전 배치고사 치르기 (언랭 탈출)"
+        : `🎮 경쟁전 돌리기 (현재: ${curRank.short} ${state.rr} RR)`;
+      document.getElementById("btn-request").style.display = (state.tierIndex >= 2) ? "block" : "none";
+
+      ["aim", "sense", "mental", "stamina", "fame"].forEach(key => {
+        state.stats[key] = clamp(state.stats[key]);
+        document.getElementById(`val-${key}`).textContent = state.stats[key];
+        document.getElementById(`bar-${key}`).style.width = `${state.stats[key]}%`;
+      });
+
+      document.getElementById("log-box").innerHTML = state.logs.map(l => `<div class="log-entry"><span class="log-date">[${l.date}]</span>${l.text}</div>`).join("");
+      safeSet("val_pro_save_v12", state);
+    }
+
+    function takeTurn(actionType) {
+      if (sim) return;
+      if (actionType !== 'rest' && state.stats.stamina < 15) {
+        addLog("⚠️ 컨디션이 너무 낮아 활동할 수 없습니다! 휴식 및 멘탈 케어를 선택하세요.");
+        render(); return;
+      }
+      const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+      if (actionType === 'tourney') {
+        const sched = getCurrentScheduleInfo();
+        if (sched.hasTourney) { launch2DLiveMatch(sched); return; }
+      } else if (actionType === 'scrim') {
+        launch2DLiveMatch({ hasTourney: false, stageTitle: "⚔️ 5v5 스크림 / 연습 경기", tourneyType: "SCRIM", difficulty: Math.max(22, getOVR()) });
+        return;
+      } else if (actionType === 'ranked') {
+        playCompetitiveMatch();
+        advanceMonth();
+      } else if (actionType === 'aim') {
+        state.stats.stamina -= 15;
+        applyTrainingGain("aim", "에임");
+        advanceMonth();
+      } else if (actionType === 'vod') {
+        state.stats.stamina -= 10;
+        applyTrainingGain("sense", "센스");
+        advanceMonth();
+      } else if (actionType === 'stream') {
+        const fameGain = state.stats.mental >= 50 ? rand(4, 6) : rand(2, 4);
+        const mentalGain = rand(3, 5);
+        state.stats.fame += fameGain; state.stats.mental += mentalGain; state.stats.stamina -= 15;
+        addLog(`🎥 하이라이트 방송을 진행해 인지도 +${fameGain}, 멘탈 +${mentalGain} 상승했습니다.`);
+        advanceMonth();
+      } else if (actionType === 'request') {
+        if (state.stats.fame < 30) {
+          addLog("❌ 인지도가 부족해 프론트가 영입 요청을 거절했습니다. (인지도 30 이상 필요)");
+          state.stats.mental -= 3;
+        } else if (Math.random() * 100 < clamp(state.stats.fame, 20, 75)) {
+          const newStar = pickRandomT2Star(state.region, state.teammates);
+          if (state.teammates && state.teammates.length >= 4) {
+            const replaced = state.teammates.pop();
+            state.teammates.unshift(newStar);
+            addLog(`🤝 [영입 성사!] '${newStar}' 선수를 전격 영입했습니다! (${replaced} 교체, 센스 +2, 멘탈 +4)`);
+          }
+          state.stats.sense += 2; state.stats.mental += 4; state.stats.fame += 3; state.teamBuff = (state.teamBuff || 0) + 4;
+        } else {
+          addLog(`💸 구단 예산 문제로 이적시장에서 영입이 무산되었습니다. (멘탈 -4)`);
+          state.stats.mental -= 4;
+        }
+        state.stats.stamina -= 10;
+        advanceMonth();
+      } else if (actionType === 'rest') {
+        const mRecover = rand(8, 13);
+        state.stats.stamina += 35; state.stats.mental += mRecover;
+        addLog(`🛌 충분한 휴식과 멘탈 케어로 컨디션 +35, 멘탈 +${mRecover} 회복했습니다.`);
+        advanceMonth();
+      }
+      render();
+    }
+
+    function advanceMonth() {
+      state.turn++; state.month++; state.season.tourneyRound = 0;
+      if (state.month > 12) {
+        state.month = 1; state.year++; state.age++;
+        state.season.qualMasters1 = false; state.season.qualMasters2 = false; state.season.qualChampions = false;
+        addLog(`🎂 ${state.year}년 새 시즌이 시작되었습니다! (${state.age}세)`);
+      }
+      checkPromotionOffer();
+    }
+
+    function playCompetitiveMatch() {
+      state.stats.stamina -= 15;
+      const ovr = getOVR(), mental = state.stats.mental;
+      if (state.rankIndex === 0) {
+        state.rankIndex = ovr >= 26 ? 2 : 1;
+        state.peakRankIndex = Math.max(state.peakRankIndex || 0, state.rankIndex);
+        state.rr = 50; state.stats.aim += 1; state.stats.mental += 2;
+        addLog(`🎯 경쟁전 배치고사 완료! 첫 티어로 '${competitiveRanks[state.rankIndex].name}' (50 RR)을 배정받았습니다.`);
+        return;
+      }
+      const targetOvr = competitiveRanks[Math.min(9, state.rankIndex + 1)].minOvr;
+      const winChance = clamp(50 + (ovr - targetOvr) * 2.6 + (mental - 50) * 0.25, 20, 82);
+      if (Math.random() * 100 < winChance) {
+        state.rankedStreak = Math.max(1, (state.rankedStreak || 0) + 1);
+        const totalGain = Math.floor(Math.random() * 11) + 18 + (state.rankedStreak >= 3 ? 6 : 0);
+        state.rr += totalGain; state.stats.mental += 3;
+        if (Math.random() < 0.45) state.stats.aim += 1;
+        if (state.rankIndex < 9 && state.rr >= 100) {
+          state.rr -= 100; state.rankIndex++;
+          state.peakRankIndex = Math.max(state.peakRankIndex || 0, state.rankIndex);
+          state.stats.fame += 4; state.stats.mental += 5;
+          addLog(`🎉 [경쟁전 승급!] '${competitiveRanks[state.rankIndex].name}' 티어로 승급했습니다! (${state.rr} RR, 멘탈 +5)`);
+        } else {
+          addLog(`⚔️ 경쟁전 승리! (+${totalGain} RR → ${competitiveRanks[state.rankIndex].short} ${state.rr} RR)`);
+        }
+      } else {
+        state.rankedStreak = Math.min(-1, (state.rankedStreak || 0) - 1);
+        const lossAmt = Math.floor(Math.random() * 9) + 15;
+        state.rr -= lossAmt;
+        const mentalDrop = state.rankedStreak <= -2 ? 6 : 4;
+        state.stats.mental -= mentalDrop;
+        if (state.rr < 0) {
+          if (state.rankIndex > 1) { state.rankIndex--; state.rr = 75; addLog(`📉 [경쟁전 강등] '${competitiveRanks[state.rankIndex].name}' 티어로 강등되었습니다. (멘탈 -${mentalDrop})`); }
+          else { state.rr = 0; addLog(`💦 경쟁전 패배... (아이언 0 RR, 멘탈 -${mentalDrop})`); }
+        } else {
+          addLog(`💦 경쟁전 패배 (-${lossAmt} RR → ${competitiveRanks[state.rankIndex].short} ${state.rr} RR, 멘탈 -${mentalDrop})`);
+        }
+      }
+    }
+
+    function getEconMeta(credits, isPistol, isOT) {
+      if (isOT) return { label: "연장 풀바이", bonus: 0.04 };
+      if (isPistol) return { label: "피스톨", bonus: 0 };
+      if (credits >= 3900) return { label: "풀바이", bonus: 0.04 };
+      if (credits >= 2400) return { label: "포스바이", bonus: -0.02 };
+      return { label: "무리/이코", bonus: -0.09 };
+    }
+
+    function setTacticOrder(order) {
+      if (!sim) return;
+      sim.myOrder = order;
+      document.querySelectorAll(".vct-order-btn").forEach(b => b.classList.remove("active"));
+      const el = document.getElementById(`ord-${order}`);
+      if (el) el.classList.add("active");
+      updateStratText();
+    }
+
+    function setSimSpeed(spd) {
+      if (!sim) return;
+      sim.speed = spd;
+      document.querySelectorAll(".spd-btn").forEach(b => b.classList.remove("active"));
+      const el = document.getElementById(`spd-${spd}`);
+      if (el) el.classList.add("active");
+    }
+
+    function callTacticalTimeout() {
+      if (!sim || sim.timeoutsLeft <= 0 || sim.finished) return;
+      sim.timeoutsLeft--; sim.timeoutBuff = 0.08; sim.timeoutRounds = 3; state.stats.mental += 3;
+      document.getElementById("timeout-count-text").textContent = `타임아웃: ${sim.timeoutsLeft}`;
+      if (sim.timeoutsLeft <= 0) document.getElementById("btn-timeout").disabled = true;
+      pushKillfeed(`<div class="kf-banner">⏸️ [${sim.myDisplayTeam} 작전 타임아웃!] 전술 재정비로 팀 사기와 멘탈(+3) 상승!</div>`);
+    }
+
+    function launch2DLiveMatch(sched) {
+      const reg = regionDatabase[state.region];
+      let pool = reg.tier1;
+      if (state.tierIndex === 1) pool = reg.academy;
+      if (state.tierIndex === 2) pool = reg.tier2;
+      if (state.tierIndex === 3 && (sched.tourneyType === "MASTERS" || sched.tourneyType === "CHAMPIONS")) {
+        pool = [...regionDatabase.PACIFIC.tier1, ...regionDatabase.AMERICAS.tier1, ...regionDatabase.EMEA.tier1, ...regionDatabase.CN.tier1];
+      }
+      const myDisplayTeam = state.team === "무소속" ? `${state.nickname} MIX` : state.team;
+      const candidates = pool.filter(t => t !== myDisplayTeam);
+      const opponent = candidates[Math.floor(Math.random() * candidates.length)] || "Paper Rex";
+      const mapKey = mapPoolNames[Math.floor(Math.random() * mapPoolNames.length)];
+      const startSide = Math.random() < 0.5 ? "ATK" : "DEF";
+      const myPower = getOVR() + (state.teamBuff || 0) + ((state.stats.mental - 50) * 0.12);
+      const baseProb = clamp(0.50 + (myPower - sched.difficulty) * 0.016, 0.26, 0.75);
+
+      const allyNames = [state.nickname, ...(state.teammates && state.teammates.length >= 4 ? state.teammates : assignTeammatesForTeam(state.team))];
+      const enemyNames = getTeamFivePlayers(opponent);
+
+      sim = {
+        sched, myDisplayTeam, opponent, mapKey, blueprint: mapBlueprints[mapKey],
+        allies: allyNames.map((name, i) => ({ id: `A${i}`, name, isMe: i === 0, side: "ALLY", agent: getAgentForSlot(i, i === 0 ? state.role : null), k: 0, d: 0, a: 0, alive: true, x: 380, y: 380, angle: -Math.PI / 2, hasSpike: i === 1 })),
+        enemies: enemyNames.map((name, i) => ({ id: `E${i}`, name, isMe: false, side: "ENEMY", agent: getAgentForSlot(i, null), k: 0, d: 0, a: 0, alive: true, x: 380, y: 50, angle: Math.PI / 2, hasSpike: i === 1 })),
+        myScore: 0, oppScore: 0, round: 1, mySide: startSide,
+        myCredits: 800, oppCredits: 800, myLossStreak: 0, oppLossStreak: 0,
+        myOrder: "default", oppOrder: "A 강습 | A:4 B:1", speed: 1,
+        timeoutsLeft: 2, timeoutBuff: 0, timeoutRounds: 0, baseProb,
+        roundTime: 99.0, spikePlanted: false, spikeTimer: 35.0, spikePos: { x: 225, y: 145 },
+        targetSite: "A", roundWinnerPredicted: true, roundOverDelay: 0,
+        activeSmokes: [], tracers: [], deathMarks: [], killfeed: [], finished: false,
+        lastFrameTime: performance.now()
+      };
+
+      document.getElementById("game-screen").style.display = "none";
+      document.getElementById("vct-match-screen").classList.add("active");
+      window.scrollTo(0, 0);
+
+      document.getElementById("m-my-logo").innerHTML = getTeamLogoHTML(state.team, 40);
+      document.getElementById("m-opp-logo").innerHTML = getTeamLogoHTML(opponent, 40);
+      document.getElementById("m-my-team").textContent = myDisplayTeam;
+      document.getElementById("m-opp-team").textContent = opponent;
+      document.getElementById("m-ally-strip-label").textContent = `K / D / A (${myDisplayTeam})`;
+      document.getElementById("m-enemy-strip-label").textContent = `K / D / A (${opponent})`;
+      document.getElementById("timeout-count-text").textContent = "타임아웃: 2";
+      document.getElementById("match-action-btns").innerHTML = `
+        <button type="button" class="ctrl-btn timeout" id="btn-timeout" onclick="callTacticalTimeout()">타임아웃</button>
+        <button type="button" class="ctrl-btn" onclick="skipCurrentRound()">라운드 스킵</button>
+        <button type="button" class="ctrl-btn" onclick="simWholeMatch()">경기 스킵</button>
+      `;
+
+      setTacticOrder("default");
+      setSimSpeed(1);
+      setupRoundSimulation();
+      updateScoreboardAndCards();
+      drawMinimap();
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    function setupRoundSimulation() {
+      const bp = sim.blueprint;
+      const isPistol = (sim.round === 1 || sim.round === 13);
+      const isOT = (sim.round >= 25);
+      const myEcon = getEconMeta(sim.myCredits, isPistol, isOT);
+      const oppEcon = getEconMeta(sim.oppCredits, isPistol, isOT);
+
+      let orderBonus = 0;
+      if (sim.myOrder === "rushA" || sim.myOrder === "rushB") orderBonus = (state.stats.aim >= 60 ? 0.03 : 0);
+      if (sim.myOrder === "default") orderBonus = (state.stats.sense >= 60 ? 0.03 : 0.01);
+      if (sim.myOrder === "pick") orderBonus = ((state.stats.aim + state.stats.mental) >= 130 ? 0.04 : -0.01);
+
+      const winProb = clamp(sim.baseProb + myEcon.bonus - oppEcon.bonus + orderBonus + sim.timeoutBuff, 0.22, 0.82);
+      sim.roundWinnerPredicted = Math.random() < winProb;
+
+      if (sim.mySide === "ATK") {
+        sim.targetSite = sim.myOrder === "rushA" ? "A" : (sim.myOrder === "rushB" ? "B" : (Math.random() < 0.5 ? "A" : "B"));
+      } else {
+        sim.targetSite = Math.random() < 0.5 ? "A" : "B";
+      }
+
+      sim.roundTime = 99.0; sim.spikePlanted = false; sim.spikeTimer = 35.0; sim.roundOverDelay = 0;
+      sim.deathMarks = []; sim.tracers = [];
+
+      const atkGroup = sim.mySide === "ATK" ? sim.allies : sim.enemies;
+      const defGroup = sim.mySide === "DEF" ? sim.allies : sim.enemies;
+      const siteObj = bp.sites.find(s => s.name === sim.targetSite) || bp.sites[0];
+      sim.spikePos = { x: siteObj.x, y: siteObj.y };
+
+      const smokeList = bp.smokes[sim.targetSite] || bp.smokes.A;
+      sim.activeSmokes = smokeList.map(sm => ({ x: sm.x, y: sm.y, r: sm.r, color: "rgba(56, 189, 248, 0.28)", border: "#38bdf8" }));
+
+      atkGroup.forEach((p, idx) => {
+        p.alive = true; p.hasSpike = (idx === 1);
+        p.x = bp.atkSpawn.x + (idx - 2) * 28; p.y = bp.atkSpawn.y + (idx % 2) * 10;
+        const lanePts = (idx === 4 && (sim.myOrder === "default" || sim.myOrder === "pick")) ? bp.lanes.MID : bp.lanes[sim.targetSite];
+        p.waypoints = lanePts.map((pt, wIdx) => ({ x: pt.x + (idx - 2) * 10, y: pt.y + (wIdx === lanePts.length - 1 ? (idx - 2) * 8 : 0) }));
+        p.wpIdx = 0;
+      });
+
+      const defSpots = [
+        { x: bp.sites[0].x - 18, y: bp.sites[0].y - 22 }, { x: bp.sites[0].x + 26, y: bp.sites[0].y + 12 },
+        { x: 380, y: 175 },
+        { x: bp.sites[bp.sites.length - 1].x - 26, y: bp.sites[bp.sites.length - 1].y + 12 }, { x: bp.sites[bp.sites.length - 1].x + 18, y: bp.sites[bp.sites.length - 1].y - 22 }
+      ];
+      defGroup.forEach((p, idx) => {
+        p.alive = true; p.hasSpike = false;
+        p.x = bp.defSpawn.x + (idx - 2) * 24; p.y = bp.defSpawn.y + (idx % 2) * 8;
+        p.waypoints = [defSpots[idx]]; p.wpIdx = 0;
+      });
+
+      sim.oppOrder = sim.mySide === "ATK" ? "거점 수비 | A:2 B:2 (02L)" : `${sim.targetSite} 강습 | A:${sim.targetSite === 'A' ? 4 : 1} B:${sim.targetSite === 'B' ? 4 : 1}`;
+      updateStratText();
+      updateScoreboardAndCards();
+      drawMinimap();
+    }
+
+    function updateStratText() {
+      if (!sim) return;
+      const names = { rushA: "A 강습 | A:5 B:0", rushB: "B 강습 | A:0 B:5", default: "중앙 | A:3 B:2 (02L)", pick: "에임 피킹 | A:2 B:2" };
+      document.getElementById("m-my-strat-text").textContent = `${sim.myDisplayTeam} ${sim.mySide === "ATK" ? "공격" : "수비"}: ${names[sim.myOrder]}`;
+      document.getElementById("m-opp-strat-text").textContent = `${sim.opponent} 전략: ${sim.oppOrder}`;
+    }
+
+    function pushKillfeed(html) {
+      sim.killfeed.unshift(html);
+      if (sim.killfeed.length > 40) sim.killfeed.pop();
+      const box = document.getElementById("live-killfeed-box");
+      if (box) box.innerHTML = sim.killfeed.join("");
+    }
+
+    function gameLoop(now) {
+      if (!sim) return;
+      const rawDt = Math.min(0.05, (now - sim.lastFrameTime) / 1000);
+      sim.lastFrameTime = now;
+      if (!sim.finished) { stepSimulation(rawDt * sim.speed); drawMinimap(); }
+      animFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    function stepSimulation(dt) {
+      if (sim.finished) return;
+      if (sim.roundOverDelay > 0) {
+        sim.roundOverDelay -= dt;
+        if (sim.roundOverDelay <= 0) advanceToNextRound();
+        return;
+      }
+
+      const atkGroup = sim.mySide === "ATK" ? sim.allies : sim.enemies;
+      const defGroup = sim.mySide === "DEF" ? sim.allies : sim.enemies;
+
+      if (!sim.spikePlanted) sim.roundTime = Math.max(0, sim.roundTime - dt * 2.5);
+      else sim.spikeTimer = Math.max(0, sim.spikeTimer - dt * 2.5);
+
+      const timerEl = document.getElementById("minimap-timer");
+      if (timerEl) {
+        if (sim.spikePlanted) { timerEl.textContent = `SPIKE ${Math.ceil(sim.spikeTimer)}s`; timerEl.classList.add("spike"); }
+        else { timerEl.textContent = `${Math.ceil(sim.roundTime)}s`; timerEl.classList.remove("spike"); }
+      }
+
+      [...sim.allies, ...sim.enemies].forEach(p => {
+        if (!p.alive || !p.waypoints || p.wpIdx >= p.waypoints.length) return;
+        const target = p.waypoints[p.wpIdx];
+        const dx = target.x - p.x, dy = target.y - p.y, dist = Math.hypot(dx, dy);
+        if (dist < 4) p.wpIdx++;
+        else { p.angle = Math.atan2(dy, dx); p.x += (dx / dist) * 48 * dt; p.y += (dy / dist) * 48 * dt; }
+      });
+
+      if (!sim.spikePlanted) {
+        const carrier = atkGroup.find(p => p.alive && p.hasSpike) || atkGroup.find(p => p.alive);
+        if (carrier && Math.hypot(carrier.x - sim.spikePos.x, carrier.y - sim.spikePos.y) < 34 && sim.roundTime < 86) {
+          sim.spikePlanted = true; sim.spikePos = { x: carrier.x, y: carrier.y };
+          const planterHTML = carrier.side === "ALLY" ? `<span class="kf-blue">${carrier.name}</span>` : `<span class="kf-red">${carrier.name}</span>`;
+          pushKillfeed(`<div>${planterHTML} <span class="kf-gold">(스파이크 설치)</span></div>`);
+          defGroup.forEach((d, idx) => { if (d.alive) { d.waypoints = [{ x: sim.spikePos.x + (idx - 2) * 16, y: sim.spikePos.y - 20 }]; d.wpIdx = 0; } });
+        }
+      }
+
+      sim.tracers = sim.tracers.filter(tr => (tr.life -= dt) > 0);
+      const aliveAllies = sim.allies.filter(p => p.alive);
+      const aliveEnemies = sim.enemies.filter(p => p.alive);
+
+      if (aliveAllies.length > 0 && aliveEnemies.length > 0 && Math.random() < 0.85 * dt) {
+        const a = aliveAllies[Math.floor(Math.random() * aliveAllies.length)];
+        const e = aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
+        sim.tracers.push({ x1: a.x, y1: a.y, x2: e.x, y2: e.y, life: 0.30 });
+
+        let allyWinDuelProb = sim.roundWinnerPredicted ? 0.61 : 0.39;
+        if (a.isMe) allyWinDuelProb += (state.stats.aim - 50) * 0.0025;
+        allyWinDuelProb = clamp(allyWinDuelProb, 0.25, 0.78);
+
+        if (Math.random() < allyWinDuelProb) {
+          e.alive = false; a.k++; e.d++;
+          if (a.isMe) state.totalKills++;
+          const helper = aliveAllies.find(p => p.id !== a.id);
+          if (helper && Math.random() < 0.45) { helper.a++; if (helper.isMe) state.totalAssists++; }
+          sim.deathMarks.push({ x: e.x, y: e.y, color: "#ff4655" });
+          pushKillfeed(`<div><span class="kf-blue">${a.name}</span> &gt; <span class="kf-red">${e.name}</span></div>`);
+        } else {
+          a.alive = false; e.k++; a.d++;
+          if (a.isMe) state.totalDeaths++;
+          const helper = aliveEnemies.find(p => p.id !== e.id);
+          if (helper && Math.random() < 0.45) helper.a++;
+          sim.deathMarks.push({ x: a.x, y: a.y, color: "#38bdf8" });
+          pushKillfeed(`<div><span class="kf-red">${e.name}</span> &gt; <span class="kf-blue">${a.name}</span></div>`);
+        }
+        updateScoreboardAndCards();
+      }
+
+      const remAllies = sim.allies.filter(p => p.alive).length;
+      const remEnemies = sim.enemies.filter(p => p.alive).length;
+      const remAtk = sim.mySide === "ATK" ? remAllies : remEnemies;
+      const remDef = sim.mySide === "DEF" ? remAllies : remEnemies;
+
+      if (remDef === 0) concludeCurrentRound(sim.mySide === "ATK", "수비팀 전멸");
+      else if (remAtk === 0) {
+        if (!sim.spikePlanted) concludeCurrentRound(sim.mySide === "DEF", "공격팀 전멸");
+        else if (sim.spikeTimer >= 7.0) concludeCurrentRound(sim.mySide === "DEF", "스파이크 해체");
+        else concludeCurrentRound(sim.mySide === "ATK", "스파이크 폭파");
+      } else if (sim.spikePlanted && sim.spikeTimer <= 0) concludeCurrentRound(sim.mySide === "ATK", "스파이크");
+      else if (!sim.spikePlanted && sim.roundTime <= 0) concludeCurrentRound(sim.mySide === "DEF", "시간 초과");
+    }
+
+    function concludeCurrentRound(myTeamWon, reason) {
+      if (sim.roundOverDelay > 0 || sim.finished) return;
+      sim.roundOverDelay = 1.4;
+      const isPistol = (sim.round === 1 || sim.round === 13);
+      const isOT = (sim.round >= 25);
+
+      if (myTeamWon) {
+        sim.myScore++;
+        if (!isOT) { sim.myCredits = Math.min(9000, sim.myCredits - (isPistol ? 500 : 2800) + 3000); sim.myLossStreak = 0; sim.oppLossStreak++; sim.oppCredits = Math.min(9000, Math.max(1900, 1900 + (sim.oppLossStreak - 1) * 500)); }
+        pushKillfeed(`<div class="kf-banner">R${sim.round} ${sim.myDisplayTeam} 승리 (${reason}) · ${sim.myScore}:${sim.oppScore}</div>`);
+      } else {
+        sim.oppScore++;
+        if (!isOT) { sim.oppCredits = Math.min(9000, sim.oppCredits - (isPistol ? 500 : 2800) + 3000); sim.oppLossStreak = 0; sim.myLossStreak++; sim.myCredits = Math.min(9000, Math.max(1900, 1900 + (sim.myLossStreak - 1) * 500)); }
+        pushKillfeed(`<div class="kf-banner">R${sim.round} ${sim.opponent} 승리 (${reason}) · ${sim.myScore}:${sim.oppScore}</div>`);
+      }
+      if (sim.timeoutRounds > 0) { sim.timeoutRounds--; if (sim.timeoutRounds === 0) sim.timeoutBuff = 0; }
+      updateScoreboardAndCards();
+
+      const twoPointWin = (sim.myScore >= 13 || sim.oppScore >= 13) && Math.abs(sim.myScore - sim.oppScore) >= 2;
+      const suddenDeathWin = (sim.myScore >= 18 || sim.oppScore >= 18);
+      if (twoPointWin || suddenDeathWin) {
+        sim.finished = true; sim.roundOverDelay = 0;
+        const wonMatch = sim.myScore > sim.oppScore;
+        pushKillfeed(`<div class="kf-banner" style="font-size:0.86rem; color:${wonMatch ? '#2ecc71' : '#ff4655'};">🏁 매치 종료!${suddenDeathWin ? " [서든데스]" : ""} 최종 스코어 ${sim.myScore}:${sim.oppScore}</div>`);
+        document.getElementById("match-action-btns").innerHTML = `<button type="button" class="ctrl-btn finish" onclick="finish2DMatch()">✅ 경기 결과 확정 및 복귀</button>`;
+      }
+    }
+
+    function advanceToNextRound() {
+      if (!sim || sim.finished) return;
+      if (sim.round === 12) {
+        sim.mySide = (sim.mySide === "ATK") ? "DEF" : "ATK";
+        sim.myCredits = 800; sim.oppCredits = 800; sim.myLossStreak = 0; sim.oppLossStreak = 0;
+        pushKillfeed(`<div class="kf-banner" style="color:#38bdf8;">🔄 전반 종료 (${sim.myScore}:${sim.oppScore}) — 공수 교대!</div>`);
+      } else if (sim.round === 24 && sim.myScore === 12 && sim.oppScore === 12) {
+        sim.mySide = (sim.mySide === "ATK") ? "DEF" : "ATK"; sim.myCredits = 5000; sim.oppCredits = 5000;
+        pushKillfeed(`<div class="kf-banner">⚡ 12:12 동점! 연장전(Overtime) 돌입!</div>`);
+      } else if (sim.round >= 25) {
+        sim.mySide = (sim.mySide === "ATK") ? "DEF" : "ATK"; sim.myCredits = 5000; sim.oppCredits = 5000;
+      }
+      sim.round++;
+      setupRoundSimulation();
+    }
+
+    function skipCurrentRound() {
+      if (!sim || sim.finished) return;
+      if (sim.roundOverDelay > 0) { sim.roundOverDelay = 0; advanceToNextRound(); return; }
+      for (let g = 0; g < 200 && sim.roundOverDelay <= 0 && !sim.finished; g++) stepSimulation(0.6);
+      drawMinimap();
+    }
+
+    function simWholeMatch() {
+      if (!sim || sim.finished) return;
+      for (let g = 0; g < 60000 && !sim.finished; g++) {
+        if (sim.roundOverDelay > 0) { sim.roundOverDelay = 0; advanceToNextRound(); }
+        else stepSimulation(0.8);
+      }
+      drawMinimap();
+    }
+
+    function updateScoreboardAndCards() {
+      if (!sim) return;
+      const isPistol = (sim.round === 1 || sim.round === 13);
+      const isOT = (sim.round >= 25);
+      const myEcon = getEconMeta(sim.myCredits, isPistol, isOT);
+      const oppEcon = getEconMeta(sim.oppCredits, isPistol, isOT);
+
+      document.getElementById("m-my-score").textContent = sim.myScore;
+      document.getElementById("m-opp-score").textContent = sim.oppScore;
+      document.getElementById("m-my-econ").textContent = `${sim.myCredits} CR · ${myEcon.label}`;
+      document.getElementById("m-opp-econ").textContent = `${sim.oppCredits} CR · ${oppEcon.label}`;
+      document.getElementById("m-round-meta").textContent = `${isOT ? `OT ${sim.round - 24}R` : `R${sim.round}`} · ${myEcon.label} · ${sim.mapKey} (1/1)`;
+      document.getElementById("m-my-side-tag").textContent = sim.mySide === "ATK" ? "공격 진영" : "수비 진영";
+      document.getElementById("m-opp-side-tag").textContent = sim.mySide === "ATK" ? "수비 진영" : "공격 진영";
+
+      const renderCard = (p) => `
+        <div class="kda-player-card ${p.isMe ? 'me' : ''} ${p.alive ? '' : 'dead'}">
+          <div class="kda-agent-square" style="background:${p.agent.color}25; color:${p.agent.color}; border:1px solid ${p.agent.color};">${p.agent.short}</div>
+          <div class="kda-name-col"><div class="kda-p-name">${p.name}</div><div class="kda-a-name">${p.agent.name}</div></div>
+          <div class="kda-score-val">${p.k}/${p.d}/${p.a}</div>
+        </div>`;
+      document.getElementById("m-enemy-cards").innerHTML = sim.enemies.map(renderCard).join("");
+      document.getElementById("m-ally-cards").innerHTML = sim.allies.map(renderCard).join("");
+    }
+
+    function drawMinimap() {
+      const canvas = document.getElementById("tactical-canvas");
+      if (!canvas || !sim) return;
+      const ctx = canvas.getContext("2d");
+      const bp = sim.blueprint;
+
+      ctx.fillStyle = "#0d1218";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#64748b";
+      bp.corridors.forEach(c => ctx.fillRect(c.x - 2, c.y - 2, c.w + 4, c.h + 4));
+      ctx.fillStyle = "#2a3038";
+      bp.corridors.forEach(c => ctx.fillRect(c.x, c.y, c.w, c.h));
+
+      bp.pillars.forEach(pl => {
+        ctx.fillStyle = "#0d1218"; ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.5;
+        ctx.fillRect(pl.x, pl.y, pl.w, pl.h); ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
+      });
+
+      if (bp.hasTP) {
+        ctx.save(); ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(112, 185); ctx.lineTo(68, 185); ctx.lineTo(68, 300); ctx.lineTo(112, 300); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(650, 220); ctx.lineTo(695, 220); ctx.lineTo(695, 310); ctx.lineTo(650, 310); ctx.stroke();
+        ctx.restore();
+      }
+
+      bp.sites.forEach(s => {
+        ctx.save(); ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.04)"; ctx.fill();
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(255,255,255,0.25)"; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.font = "900 18px sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(s.name, s.x, s.y);
+        ctx.restore();
+      });
+
+      sim.activeSmokes.forEach(sm => {
+        ctx.save(); ctx.beginPath(); ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
+        ctx.fillStyle = sm.color; ctx.fill(); ctx.strokeStyle = sm.border; ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
+      });
+
+      sim.deathMarks.forEach(dm => {
+        ctx.save(); ctx.strokeStyle = dm.color; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(dm.x - 5, dm.y - 5); ctx.lineTo(dm.x + 5, dm.y + 5);
+        ctx.moveTo(dm.x + 5, dm.y - 5); ctx.lineTo(dm.x - 5, dm.y + 5); ctx.stroke(); ctx.restore();
+      });
+
+      sim.tracers.forEach(tr => {
+        ctx.save(); ctx.strokeStyle = "rgba(253,224,71,0.9)"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(tr.x1, tr.y1); ctx.lineTo(tr.x2, tr.y2); ctx.stroke(); ctx.restore();
+      });
+
+      if (sim.spikePlanted) {
+        const pulse = 9 + Math.sin(performance.now() / 120) * 4;
+        ctx.save(); ctx.beginPath(); ctx.arc(sim.spikePos.x, sim.spikePos.y, pulse, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,107,53,0.35)"; ctx.fill();
+        ctx.beginPath(); ctx.arc(sim.spikePos.x, sim.spikePos.y, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#ff6b35"; ctx.fill(); ctx.restore();
+      }
+
+      const drawToken = (p, fill) => {
+        if (!p.alive) return;
+        ctx.save();
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, 26, p.angle - 0.45, p.angle + 0.45); ctx.closePath();
+        ctx.fillStyle = fill + "28"; ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+        ctx.fillStyle = fill; ctx.fill();
+        ctx.lineWidth = p.isMe ? 2.5 : 1.5; ctx.strokeStyle = p.isMe ? "#f1c40f" : "#fff"; ctx.stroke();
+        ctx.fillStyle = "#0b1016"; ctx.font = "900 7.5px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(p.agent.short.substring(0, 2), p.x, p.y);
+        ctx.restore();
+      };
+      sim.allies.forEach(p => drawToken(p, "#38bdf8"));
+      sim.enemies.forEach(p => drawToken(p, "#ff4655"));
+    }
+
+    function finish2DMatch() {
+      if (!sim) return;
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = null;
+      const m = sim, isWin = m.myScore > m.oppScore, tType = m.sched.tourneyType, rStep = state.season.tourneyRound;
+      state.stats.stamina -= 20;
+
+      if (tType === "SCRIM") {
+        if (isWin) {
+          if (Math.random() < 0.6) state.stats.aim += 1;
+          if (Math.random() < 0.6) state.stats.sense += 1;
+          state.stats.mental += 3;
+          addLog(`⚔️ [스크림 승리] ${m.opponent}와의 연습 경기에서 ${m.myScore}:${m.oppScore}로 승리했습니다! (멘탈 +3)`);
+        } else {
+          if (Math.random() < 0.45) state.stats.sense += 1;
+          state.stats.mental -= 2;
+          addLog(`⚔️ [스크림 패배] ${m.opponent}와의 연습 경기에서 ${m.myScore}:${m.oppScore}로 패배했습니다.`);
+        }
+        sim = null; advanceMonth(); render(); return;
+      }
+
+      if (isWin) {
+        state.wins++;
+        if (Math.random() < 0.65) state.stats.aim += 1;
+        if (Math.random() < 0.65) state.stats.sense += 1;
+        state.stats.mental += 4; state.stats.fame += (tType === "MASTERS" || tType === "CHAMPIONS") ? 8 : 4;
+        if (rStep === 2) {
+          if (tType === "ACADEMY") { state.trophies.academy++; addLog(`🎓 [아카데미 컵 우승!] ${m.opponent}를 ${m.myScore}:${m.oppScore}로 꺾었습니다!`); }
+          else if (tType === "KICKOFF") { state.trophies.kickoff++; state.season.qualMasters1 = true; addLog(`⚡ [VCT 킥오프 우승!] 3월 마스터스 1 진출을 확정했습니다!`); }
+          else if (tType === "STAGE1") { state.trophies.stage1++; state.season.qualMasters2 = true; addLog(`🥇 [VCT 스테이지 1 우승!] 6월 마스터스 2 진출 티켓을 따냈습니다!`); }
+          else if (tType === "STAGE2") { state.trophies.stage2++; state.season.qualChampions = true; addLog(`🔥 [VCT 스테이지 2 우승!] 8월 월드 챔피언스 진출을 확정했습니다!`); }
+          else if (tType === "MASTERS") { state.trophies.masters++; state.stats.fame += 15; addLog(`🌐 [VCT 마스터스 세계 우승!!] 결승에서 ${m.opponent}를 제압했습니다!`); }
+          else if (tType === "CHAMPIONS") { state.trophies.champions++; state.stats.fame = 100; addLog(`👑 [발로란트 챔피언스 세계 제패!!] ${state.team} 소속으로 세계 최고가 되었습니다!`); }
+          else if (tType === "ASCENSION") { state.trophies.ascension++; state.tierIndex = 3; addLog(`🚀 [어센션 우승 & 1군 승격!!] VCT 1군 국제 리그로 승격했습니다!`); }
+          sim = null; advanceMonth();
+        } else {
+          state.season.tourneyRound++;
+          addLog(`🔥 [${m.sched.stageTitle} 승리] ${m.opponent} 상대로 ${m.myScore}:${m.oppScore} 승리! 다음 라운드 진출`);
+          sim = null;
+        }
+      } else {
+        state.losses++; state.stats.mental -= 6;
+        addLog(`💦 [${m.sched.stageTitle} 탈락] ${m.opponent}에게 ${m.myScore}:${m.oppScore}로 패배했습니다. (멘탈 -6)`);
+        sim = null; advanceMonth();
+      }
+      render();
+    }
+
+    function checkPromotionOffer() {
+      const ovr = getOVR(), reg = regionDatabase[state.region];
+      if (state.tierIndex === 0 && state.rankIndex >= 8 && state.age >= 15 && ovr >= 52) offerTeams(1, "📩 프로팀 아카데미 입단 오퍼!", `${state.age}세에 불멸 이상(OVR ${ovr})을 달성해 입단 제안이 왔습니다.`, reg.academy);
+      else if (state.tierIndex === 1 && state.rankIndex === 9 && ovr >= 65) offerTeams(2, "🔥 챌린저스(2부 리그) 콜업 제안!", `레디언트(OVR ${ovr}) 실력을 인정받아 2부 리그 제안이 도착했습니다.`, reg.tier2);
+      else if (state.tierIndex === 2 && state.rankIndex === 9 && ovr >= 76) offerTeams(3, "🏆 VCT 1군 프랜차이즈 입단 오퍼!", `VCT 1군 무대(OVR ${ovr}) 정식 계약을 제안했습니다!`, reg.tier1);
+    }
+
+    function offerTeams(nextTier, title, text, list) {
+      const box = document.getElementById("event-box");
+      document.getElementById("event-title").textContent = title;
+      document.getElementById("event-text").textContent = text;
+      const choicesDiv = document.getElementById("event-choices");
+      choicesDiv.innerHTML = "";
+      [...list].sort(() => 0.5 - Math.random()).slice(0, 3).forEach(team => {
+        const mates = assignTeammatesForTeam(team);
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "choice-btn";
+        btn.innerHTML = `${getTeamLogoHTML(team, 32)} <div><div>✍️ <strong>${team}</strong> 정식 입단 계약</div><div style="font-size:0.74rem; color:var(--text-muted);">주요 동료: ${mates.slice(0, 3).join(", ")}</div></div>`;
+        btn.onclick = () => {
+          state.tierIndex = nextTier; state.team = team; state.teammates = mates;
+          if (!state.teamHistory.includes(team)) state.teamHistory.push(team);
+          state.stats.fame += 10; state.stats.mental += 8; state.season.tourneyRound = 0;
+          box.classList.remove("active");
+          document.querySelectorAll(".action-btn").forEach(b => b.disabled = false);
+          addLog(`🎉 '${team}'와 정식 프로 계약을 체결했습니다!`);
+          render();
+        };
+        choicesDiv.appendChild(btn);
+      });
+      box.classList.add("active");
+      document.querySelectorAll(".action-btn").forEach(b => b.disabled = true);
+    }
+
+    function inductToHallOfFame() {
+      if (!state || !confirm(`'${state.nickname}' 선수의 커리어를 명예의 전당에 등재하고 은퇴할까요?`)) return;
+      const hof = safeGet("val_pro_hof_v1") || [];
+      const kdRatio = state.totalDeaths > 0 ? (state.totalKills / state.totalDeaths).toFixed(2) : state.totalKills.toFixed(2);
+      hof.unshift({
+        nickname: state.nickname, region: regionDatabase[state.region].name, role: state.role,
+        finalAge: state.age, finalTeam: state.team, teamHistory: state.teamHistory.filter(t => t !== "무소속"),
+        peakRank: competitiveRanks[state.peakRankIndex || state.rankIndex].name, finalOvr: getOVR(),
+        wins: state.wins, losses: state.losses, kd: kdRatio, trophies: { ...state.trophies }
+      });
+      safeSet("val_pro_hof_v1", hof);
+      safeRemove("val_pro_save_v12");
+      state = null; render(); openHallOfFame();
+    }
+
+    function openHallOfFame() {
+      const hof = safeGet("val_pro_hof_v1") || [];
+      const listEl = document.getElementById("hof-list");
+      if (hof.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted);">아직 명예의 전당에 등재된 선수가 없습니다.<br/>상단의 <strong>[👑 은퇴·등재]</strong> 버튼을 눌러 첫 전설을 기록해 보세요!</div>`;
+      } else {
+        listEl.innerHTML = hof.map((p, idx) => `
+          <div class="hof-card">
+            <div class="hof-card-top">
+              <div class="hof-player-title">
+                ${getTeamLogoHTML(p.finalTeam, 40)}
+                <div>
+                  <div style="font-size:1.05rem; font-weight:bold; color:var(--accent-gold);">#${idx + 1} ${p.nickname} (${p.role} · 은퇴 ${p.finalAge}세)</div>
+                  <div style="font-size:0.78rem; color:var(--text-muted);">${p.region} · 최종 소속: ${p.finalTeam} (OVR ${p.finalOvr})</div>
+                </div>
+              </div>
+              <div style="font-size:0.82rem; font-weight:bold;">최고 티어: ${p.peakRank}</div>
+            </div>
+            <div class="hof-stats-row">
+              <span>전적: <strong>${p.wins}승 ${p.losses}패</strong></span>
+              <span>K/D: <strong>${p.kd}</strong></span>
+              <span>🏆 챔피언스: <strong>${p.trophies.champions}</strong></span>
+              <span>🌐 마스터스: <strong>${p.trophies.masters}</strong></span>
+              <span>🥇 스테이지: <strong>${p.trophies.stage1 + p.trophies.stage2}</strong></span>
+            </div>
+            <div class="hof-history">소속팀 이력: ${p.teamHistory.length > 0 ? p.teamHistory.join(" ➔ ") : "아마추어"}</div>
+          </div>
+        `).join("");
+      }
+      document.getElementById("hof-modal").classList.add("active");
+    }
+
+    function closeHallOfFame() { document.getElementById("hof-modal").classList.remove("active"); }
+
+    function resetGame() {
+      if (confirm("현재 진행 상황만 초기화할까요?")) {
+        safeRemove("val_pro_save_v12");
+        state = null; sim = null; render();
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>

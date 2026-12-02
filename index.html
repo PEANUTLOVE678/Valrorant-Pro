@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ROAD TO CHAMPIONS v5 - VCT 풀시즌 & 라운드 상세 중계</title>
+  <style>
+    :root {
+      --bg-dark: #0f1923;
+      --bg-card: #1b2733;
+      --bg-panel: #243342;
+      --accent-red: #ff4655;
+      --accent-red-hover: #e03a48;
+      --accent-teal: #00e5ff;
+      --accent-gold: #f1c40f;
+      --text-main: #ece8e1;
+      --text-muted: #8b9bb4;
+      --border-color: #2f4052;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 14px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 시작 화면 */
+    .setup-screen {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--accent-red);
+      border-radius: 8px;
+      padding: 24px;
+      max-width: 540px;
+      margin: 24px auto;
+      width: 100%;
+    }
+
+    .setup-screen h1 { color: var(--accent-red); font-size: 1.5rem; margin-bottom: 6px; }
+    .setup-screen p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.88rem; font-weight: bold; margin-bottom: 6px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 12px; background: var(--bg-dark); border: 1px solid var(--border-color);
+      border-radius: 6px; color: var(--text-main); font-size: 0.95rem;
+    }
+
+    .start-btn {
+      width: 100%; padding: 14px; background: var(--accent-red); color: white;
+      border: none; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 8px;
+    }
+    .start-btn:hover { background: var(--accent-red-hover); }
+
+    /* 헤더 */
+    header {
+      background: var(--bg-card); border-left: 5px solid var(--accent-red);
+      padding: 14px 18px; border-radius: 6px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .title-area h1 { font-size: 1.25rem; color: var(--accent-red); }
+    .title-area p { font-size: 0.86rem; margin-top: 4px; font-weight: 500; }
+    
+    .status-badges { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    .badge { background: var(--bg-panel); padding: 5px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; border: 1px solid var(--border-color); }
+    .badge.tier { color: var(--accent-teal); border-color: var(--accent-teal); }
+    .badge.rank { color: #ff9ff3; border-color: #ff9ff3; }
+    .badge.region { color: var(--accent-gold); border-color: var(--accent-gold); }
+
+    /* 시즌 배너 */
+    .season-banner {
+      background: linear-gradient(90deg, #1f2d3d 0%, #2b1d26 100%);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-gold);
+      padding: 10px 16px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+
+    .season-stage { font-weight: bold; color: var(--accent-gold); }
+    .season-qual { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* 메인 그리드 */
+    .main-grid { display: grid; grid-template-columns: 1fr 1.7fr; gap: 12px; }
+    @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } }
+    
+    .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px; padding: 16px; }
+    .card h2 { font-size: 0.98rem; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+
+    /* 스탯 바 */
+    .stat-item { margin-bottom: 10px; }
+    .stat-label { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 4px; }
+    .progress-bg { width: 100%; height: 8px; background: var(--bg-dark); border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent-red); transition: width 0.3s ease; }
+    .progress-fill.stamina { background: #2ecc71; }
+    .progress-fill.mental { background: #3498db; }
+    .progress-fill.fame { background: #f1c40f; }
+
+    .rank-box { background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .rank-name { font-weight: bold; font-size: 0.92rem; }
+    .rank-rr { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* 트로피 진열장 */
+    .trophy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+    }
+    .trophy-item {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 6px;
+      text-align: center;
+      font-size: 0.74rem;
+    }
+    .trophy-count { font-size: 0.92rem; font-weight: bold; color: var(--accent-gold); display: block; margin-top: 2px; }
+
+    /* 행동 버튼 */
+    .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px; }
+    button.action-btn { background: var(--bg-panel); color: var(--text-main); border: 1px solid var(--border-color); padding: 11px; border-radius: 6px; cursor: pointer; text-align: left; transition: all 0.15s; }
+    button.action-btn:hover:not(:disabled) { border-color: var(--accent-red); background: #2b3c4e; }
+    button.action-btn.full-btn { grid-column: span 2; }
+    button.action-btn.primary-btn { grid-column: span 2; background: linear-gradient(90deg, #3a1c24 0%, #243342 100%); border-color: var(--accent-red); }
+    button.action-btn.special-btn { border-color: var(--accent-gold); }
+    button.action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .action-title { font-weight: bold; font-size: 0.9rem; display: block; margin-bottom: 3px; }
+    .action-desc { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* 이벤트 박스 */
+    .event-box { background: var(--bg-panel); border-left: 4px solid var(--accent-teal); padding: 14px; border-radius: 4px; margin-bottom: 14px; display: none; }
+    .event-box.active { display: block; }
+    .event-box.offer { border-left-color: var(--accent-gold); }
+    .event-title { font-weight: bold; color: var(--accent-teal); margin-bottom: 6px; font-size: 0.94rem; }
+    .event-box.offer .event-title { color: var(--accent-gold); }
+    .event-text { font-size: 0.85rem; line-height: 1.5; margin-bottom: 10px; }
+    .event-choices { display: flex; flex-direction: column; gap: 8px; }
+    .choice-btn { background: var(--bg-dark); color: var(--text-main); border: 1px solid var(--accent-teal); padding: 10px 12px; border-radius: 4px; cursor: pointer; text-align: left; font-size: 0.84rem; }
+    .event-box.offer .choice-btn { border-color: var(--accent-gold); }
+    .choice-btn:hover { background: var(--accent-teal); color: var(--bg-dark); font-weight: bold; }
+
+    /* 실시간 라운드 중계 창 (Match Arena) */
+    .match-arena {
+      background: #131d27;
+      border: 2px solid var(--accent-red);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .match-arena.active { display: block; }
+
+    .match-header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .match-tourney { font-size: 0.82rem; color: var(--accent-gold); font-weight: bold; }
+    .match-map { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    .scoreboard {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: var(--bg-dark);
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 10px;
+    }
+    .team-box { text-align: center; width: 38%; }
+    .team-name { font-size: 0.9rem; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .team-score { font-size: 2rem; font-weight: 900; margin-top: 4px; }
+    .my-score { color: var(--accent-teal); }
+    .opp-score { color: var(--accent-red); }
+    .vs-badge { font-size: 0.85rem; color: var(--text-muted); font-weight: bold; }
+
+    .player-live-stats {
+      display: flex;
+      justify-content: space-around;
+      background: var(--bg-panel);
+      padding: 8px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+    }
+    .player-live-stats span strong { color: var(--accent-teal); }
+
+    .round-log-box {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      height: 175px;
+      overflow-y: auto;
+      padding: 10px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+    .round-line { margin-bottom: 5px; padding-bottom: 4px; border-bottom: 1px dashed #1e2b37; }
+    .r-win { color: #2ecc71; font-weight: bold; }
+    .r-loss { color: #ff4655; font-weight: bold; }
+    .r-clutch { color: #f1c40f; font-weight: bold; }
+
+    .clutch-box {
+      background: #2b2316;
+      border: 1px solid var(--accent-gold);
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .clutch-box.active { display: block; }
+    .clutch-title { color: var(--accent-gold); font-weight: bold; font-size: 0.9rem; margin-bottom: 6px; }
+    .clutch-btns { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+
+    .match-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .m-btn {
+      padding: 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-weight: bold;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .m-btn.next { background: var(--accent-red); border-color: var(--accent-red); color: white; }
+    .m-btn.finish { grid-column: span 2; background: var(--accent-teal); color: #0f1923; border: none; }
+
+    /* 일반 커리어 로그 창 */
+    .log-box { background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 4px; height: 185px; overflow-y: auto; padding: 12px; font-size: 0.82rem; line-height: 1.6; }
+    .log-entry { margin-bottom: 6px; border-bottom: 1px dashed #1e2b37; padding-bottom: 4px; }
+    .log-date { color: var(--accent-red); font-weight: bold; margin-right: 6px; }
+    .reset-btn { background: transparent; border: 1px solid var(--text-muted); color: var(--text-muted); padding: 4px 9px; border-radius: 4px; font-size: 0.76rem; cursor: pointer; }
+    .reset-btn:hover { border-color: var(--accent-red); color: var(--accent-red); }
+  </style>
+</head>
+<body>
+
+  <!-- 시작 화면 -->
+  <div class="setup-screen" id="setup-screen">
+    <h1>ROAD TO CHAMPIONS</h1>
+    <p>13세 언랭부터 시작해 VCT 스테이지 1·2, 마스터스, 챔피언스 결승 무대까지 직접 라운드를 뛰며 제패하세요.</p>
+    <div class="form-group">
+      <label>선수 닉네임</label>
+      <input type="text" id="input-nickname" placeholder="VANGUARD" value="VANGUARD" maxlength="16" />
+    </div>
+    <div class="form-group">
+      <label>시작 지역 (리그)</label>
+      <select id="input-region">
+        <option value="PACIFIC">🌏 VCT PACIFIC (한국 / 일본 / 동남아)</option>
+        <option value="AMERICAS">🌎 VCT AMERICAS (북미 / 브라질 / 라틴)</option>
+        <option value="EMEA">🌍 VCT EMEA (유럽 / 중동 / 아프리카)</option>
+        <option value="CN">🐉 VCT CN (중국)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>주 포지션</label>
+      <select id="input-role">
+        <option value="타격대">⚔️ 타격대 (엔트리 · 에임 +4)</option>
+        <option value="척후대">🦅 척후대 (정보/교전 · 센스 +4)</option>
+        <option value="감시자">🛡️ 감시자 (수비/클러치 · 멘탈 +4)</option>
+        <option value="전략가">煙 전략가 (연막/오더 · 센스 +2, 멘탈 +2)</option>
+      </select>
+    </div>
+    <button class="start-btn" onclick="startNewCareer()">13세 언랭부터 커리어 시작하기</button>
+  </div>
+
+  <!-- 메인 게임 화면 -->
+  <div class="container" id="game-screen" style="display: none;">
+    <header>
+      <div class="title-area">
+        <h1>ROAD TO CHAMPIONS</h1>
+        <p id="player-info">13세 · 무소속</p>
+      </div>
+      <div class="status-badges">
+        <span class="badge region" id="region-display">PACIFIC</span>
+        <span class="badge" id="date-display">2026년 3월</span>
+        <span class="badge rank" id="header-rank-display">언랭</span>
+        <span class="badge tier" id="tier-display">일반 유저</span>
+        <button class="reset-btn" onclick="resetGame()">새 커리어</button>
+      </div>
+    </header>
+
+    <!-- 현재 VCT 시즌 / 대회 일정 배너 -->
+    <div class="season-banner">
+      <div class="season-stage" id="season-stage-text">📅 현재 일정: 랭크 시즌</div>
+      <div class="season-qual" id="season-qual-text">불멸 달성 + 만 15세 시 아카데미 입단</div>
+    </div>
+
+    <div class="main-grid">
+      <!-- 좌측 패널 -->
+      <section class="card">
+        <h2>선수 능력치 <span style="font-size:0.85rem; color:var(--accent-teal);" id="ovr-display">OVR 22</span></h2>
+        <div class="rank-box">
+          <div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">경쟁전 티어</div>
+            <div class="rank-name" id="rank-name" style="color:#a4b0be;">⬜ 언랭</div>
+          </div>
+          <div class="rank-rr" id="rank-rr">배치 대기</div>
+        </div>
+        
+        <div class="stat-item"><div class="stat-label"><span>에임 (피지컬)</span><span id="val-aim">22</span></div><div class="progress-bg"><div class="progress-fill" id="bar-aim"></div></div></div>
+        <div class="stat-item"><div class="stat-label"><span>센스 (오더/설계)</span><span id="val-sense">20</span></div><div class="progress-bg"><div class="progress-fill" id="bar-sense"></div></div></div>
+        <div class="stat-item"><div class="stat-label"><span>멘탈 (클러치/집중)</span><span id="val-mental">25</span></div><div class="progress-bg"><div class="progress-fill mental" id="bar-mental"></div></div></div>
+        <div class="stat-item"><div class="stat-label"><span>컨디션 (손목/체력)</span><span id="val-stamina">100</span></div><div class="progress-bg"><div class="progress-fill stamina" id="bar-stamina"></div></div></div>
+        <div class="stat-item"><div class="stat-label"><span>인지도 (팬덤)</span><span id="val-fame">0</span></div><div class="progress-bg"><div class="progress-fill fame" id="bar-fame"></div></div></div>
+
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">
+          통산 매치: <strong style="color:var(--text-main);" id="record-display">0승 0패</strong>
+        </div>
+
+        <!-- 트로피 진열장 -->
+        <div class="trophy-grid">
+          <div class="trophy-item">🏆 챔피언스<span class="trophy-count" id="tr-champions">0</span></div>
+          <div class="trophy-item">🌐 마스터스<span class="trophy-count" id="tr-masters">0</span></div>
+          <div class="trophy-item">🥇 스테이지1·2<span class="trophy-count" id="tr-stage">0</span></div>
+          <div class="trophy-item">⚡ 킥오프<span class="trophy-count" id="tr-kickoff">0</span></div>
+          <div class="trophy-item">🔥 어센션(2부)<span class="trophy-count" id="tr-ascension">0</span></div>
+          <div class="trophy-item">🎓 아카데미컵<span class="trophy-count" id="tr-academy">0</span></div>
+        </div>
+      </section>
+
+      <!-- 우측 패널 -->
+      <section class="card">
+        <h2 id="right-panel-title">이번 달 일정 선택</h2>
+
+        <!-- 실시간 라운드별 경기 중계 화면 -->
+        <div class="match-arena" id="match-arena">
+          <div class="match-header">
+            <div class="match-tourney" id="m-tourney-name">VCT PACIFIC 스테이지 1</div>
+            <div class="match-map" id="m-map-name">맵: 어센트 (ASCENT) · 13선승제 (연장전 적용)</div>
+          </div>
+
+          <div class="scoreboard">
+            <div class="team-box">
+              <div class="team-name" id="m-my-team">내 팀</div>
+              <div class="team-score my-score" id="m-my-score">0</div>
+            </div>
+            <div class="vs-badge" id="m-round-badge">1R 준비</div>
+            <div class="team-box">
+              <div class="team-name" id="m-opp-team">상대 팀</div>
+              <div class="team-score opp-score" id="m-opp-score">0</div>
+            </div>
+          </div>
+
+          <div class="player-live-stats">
+            <span>내 기록: <strong id="m-kda">0 / 0 / 0</strong></span>
+            <span>전투 점수(ACS): <strong id="m-acs">0</strong></span>
+            <span>첫 킬(FK): <strong id="m-fk">0</strong></span>
+          </div>
+
+          <!-- 승부처 클러치 선택지 -->
+          <div class="clutch-box" id="clutch-box">
+            <div class="clutch-title" id="clutch-title">🔥 1대2 클러치 승부처!</div>
+            <div style="font-size:0.82rem;" id="clutch-desc">스파이크가 설치되었습니다. 어떻게 플레이할까요?</div>
+            <div class="clutch-btns" id="clutch-btns"></div>
+          </div>
+
+          <div class="round-log-box" id="round-log-box"></div>
+
+          <div class="match-controls" id="match-controls">
+            <button class="m-btn next" id="btn-sim-1" onclick="simRounds(1)">▶️ 다음 라운드 (1R)</button>
+            <button class="m-btn" id="btn-sim-5" onclick="simRounds(5)">⏩ 5라운드 진행</button>
+            <button class="m-btn" id="btn-sim-all" onclick="simRounds(99)" style="grid-column: span 2;">⏭️ 경기 끝까지 진행</button>
+          </div>
+        </div>
+
+        <!-- 팀 영입/이벤트 선택 박스 -->
+        <div class="event-box" id="event-box">
+          <div class="event-title" id="event-title"></div>
+          <div class="event-text" id="event-text"></div>
+          <div class="event-choices" id="event-choices"></div>
+        </div>
+
+        <!-- 기본 행동 버튼 -->
+        <div class="actions-grid" id="actions-grid">
+          <button class="action-btn primary-btn" id="btn-primary" onclick="takeTurn('primary')">
+            <span class="action-title" id="primary-title">🎮 경쟁전 돌리기</span>
+            <span class="action-desc" id="primary-desc">실전 감각과 티어를 올립니다 (컨디션 -15)</span>
+          </button>
+          <button class="action-btn" onclick="takeTurn('aim')">
+            <span class="action-title">🎯 사격장 & 데스매치</span>
+            <span class="action-desc">에임 +3~5 / 컨디션 -15</span>
+          </button>
+          <button class="action-btn" onclick="takeTurn('vod')">
+            <span class="action-title">🧠 프로 경기 VOD 분석</span>
+            <span class="action-desc">센스 +3~5 / 컨디션 -10</span>
+          </button>
+          <button class="action-btn" onclick="takeTurn('stream')">
+            <span class="action-title">🎥 하이라이트 방송</span>
+            <span class="action-desc">인지도 +4~7, 멘탈 +2 / 컨디션 -15</span>
+          </button>
+          <button class="action-btn special-btn" id="btn-request" onclick="takeTurn('request')" style="display: none;">
+            <span class="action-title">🤝 구단에 영입 요청</span>
+            <span class="action-desc">프론트에 전력 보강 요구 (인지도 30+ 필요)</span>
+          </button>
+          <button class="action-btn full-btn" id="btn-rest" onclick="takeTurn('rest')">
+            <span class="action-title">🛌 휴식 및 손목 물리치료</span>
+            <span class="action-desc">컨디션 +35, 멘탈 +5</span>
+          </button>
+        </div>
+
+        <h2>커리어 로그</h2>
+        <div class="log-box" id="log-box"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const competitiveRanks = [
+      { name: "⬜ 언랭", short: "언랭", color: "#a4b0be", minOvr: 0 },
+      { name: "⬛ 아이언", short: "아이언", color: "#7f8fa6", minOvr: 20 },
+      { name: "🟫 브론즈", short: "브론즈", color: "#cd7f32", minOvr: 26 },
+      { name: "⬜ 실버", short: "실버", color: "#dcdde1", minOvr: 32 },
+      { name: "🟨 골드", short: "골드", color: "#fbc531", minOvr: 38 },
+      { name: "🟦 플래티넘", short: "플래티넘", color: "#00a8ff", minOvr: 43 },
+      { name: "🟪 다이아몬드", short: "다이아몬드", color: "#9c88ff", minOvr: 48 },
+      { name: "🟩 초월자", short: "초월자", color: "#4cd137", minOvr: 52 },
+      { name: "🟥 불멸", short: "불멸", color: "#e84118", minOvr: 56 },
+      { name: "✨ 레디언트", short: "레디언트", color: "#ffeaa7", minOvr: 62 }
+    ];
+
+    const careerTiers = ["일반 유저", "아카데미 연습생", "챌린저스(2부)", "VCT 1군 로스터"];
+
+    const valorantMaps = [
+      "어센트 (ASCENT)", "헤이븐 (HAVEN)", "바인드 (BIND)", "스플릿 (SPLIT)",
+      "로터스 (LOTUS)", "선셋 (SUNSET)", "어비스 (ABYSS)", "펄 (PEARL)"
+    ];
+
+    const regionDatabase = {
+      PACIFIC: {
+        name: "VCT PACIFIC",
+        academy: ["DRX Prospects", "T1 Academy", "Gen.G Academy", "ZETA ACADEMY"],
+        tier2: ["Dplus KIA", "Nongshim RedForce", "RIDDLE ORDER", "FULL SENSE"],
+        tier1: ["DRX", "Gen.G", "T1", "Paper Rex", "ZETA DIVISION", "Team Secret", "Talon Esports", "RRQ"]
+      },
+      AMERICAS: {
+        name: "VCT AMERICAS",
+        academy: ["Sentinels Academy", "Cloud9 Academy", "LOUD Academy"],
+        tier2: ["M80", "Moist x Shopify", "Oxygen Esports", "2Game Esports"],
+        tier1: ["Sentinels", "Leviatán", "G2 Esports", "LOUD", "NRG", "100 Thieves", "Cloud9", "KRÜ Esports"]
+      },
+      EMEA: {
+        name: "VCT EMEA",
+        academy: ["Fnatic Academy", "Team Heretics Academy", "KOI Academy"],
+        tier2: ["Apeks", "Joblife", "KPI Gaming", "FOKUS"],
+        tier1: ["Fnatic", "Team Heretics", "Karmine Corp", "Team Vitality", "FUT Esports", "NAVI", "Team Liquid"]
+      },
+      CN: {
+        name: "VCT CN",
+        academy: ["EDG Youth", "FPX Academy", "BLG Junior"],
+        tier2: ["Rare Atom", "Attacking Soul", "KeepBest Gaming"],
+        tier1: ["EDward Gaming", "FunPlus Phoenix", "Trace Esports", "Bilibili Gaming", "Wolves Esports", "JDG Esports"]
+      }
+    };
+
+    let state = JSON.parse(localStorage.getItem("val_pro_save_v5")) || null;
+    let activeMatch = null; // 현재 진행 중인 라운드별 경기 상태
+
+    function clamp(val, min = 0, max = 100) { return Math.max(min, Math.min(max, val)); }
+    function getOVR() { return Math.round((state.stats.aim * 0.45) + (state.stats.sense * 0.35) + (state.stats.mental * 0.20)); }
+    function addLog(text) { state.logs.unshift({ date: `${state.year}.${String(state.month).padStart(2, '0')}`, text }); }
+
+    function startNewCareer() {
+      const nickname = document.getElementById("input-nickname").value.trim() || "VANGUARD";
+      const region = document.getElementById("input-region").value;
+      const role = document.getElementById("input-role").value;
+
+      let baseStats = { aim: 22, sense: 20, mental: 25, stamina: 100, fame: 0 };
+      if (role === "타격대") baseStats.aim += 4;
+      if (role === "척후대") baseStats.sense += 4;
+      if (role === "감시자") baseStats.mental += 4;
+      if (role === "전략가") { baseStats.sense += 2; baseStats.mental += 2; }
+
+      state = {
+        nickname, region, role,
+        turn: 1, year: 2026, month: 3, age: 13,
+        rankIndex: 0, rr: 0,
+        team: "무소속", tierIndex: 0,
+        wins: 0, losses: 0,
+        stats: baseStats, teamBuff: 0,
+        season: {
+          qualMasters1: false,
+          qualMasters2: false,
+          qualChampions: false,
+          tourneyRound: 0 // 0: 조별/정규, 1: 4강(플레이오프), 2: 결승전
+        },
+        trophies: { kickoff: 0, stage1: 0, stage2: 0, masters: 0, champions: 0, ascension: 0, academy: 0 },
+        logs: [{ date: "2026.03", text: `13세 '${nickname}' 선수의 커리어가 시작되었습니다! 배치고사를 치러 티어를 올리세요.` }]
+      };
+      render();
+    }
+
+    // 현재 월에 따른 VCT 공식 대회 일정 정보 반환
+    function getCurrentScheduleInfo() {
+      if (state.tierIndex === 0) {
+        return {
+          hasMatch: true,
+          isRanked: true,
+          stageTitle: "🎮 개인 랭크 시즌 (아마추어)",
+          qualInfo: "불멸 달성 + 만 15세 이상 시 프로팀 아카데미 오퍼",
+          btnTitle: state.rankIndex === 0 ? "🎮 배치고사 치르기 (언랭 탈출)" : `🎮 경쟁전 돌리기 (현재: ${competitiveRanks[state.rankIndex].short})`,
+          btnDesc: "승리 시 티어(RR)와 실전 감각 상승 (컨디션 -15)",
+          tourneyType: "RANKED",
+          difficulty: 0
+        };
+      }
+
+      const m = state.month;
+      const rStep = state.season.tourneyRound; // 0: 예선/정규, 1: 4강, 2: 결승
+      const roundLabel = rStep === 0 ? "예선/정규" : (rStep === 1 ? "4강 플레이오프" : "🏆 결승전");
+
+      // 1. 아카데미 소속일 때
+      if (state.tierIndex === 1) {
+        return {
+          hasMatch: true,
+          stageTitle: `🎓 아카데미 리그 (${roundLabel})`,
+          qualInfo: "레디언트 & OVR 68 달성 시 챌린저스(2부) 콜업",
+          btnTitle: `🏆 아카데미 리그 ${roundLabel} 출전`,
+          btnDesc: "라운드별 상세 경기를 진행합니다 (컨디션 -20)",
+          tourneyType: "ACADEMY",
+          difficulty: 56 + (rStep * 3)
+        };
+      }
+
+      // 2. 챌린저스 (2부 리그) 소속일 때
+      if (state.tierIndex === 2) {
+        if (m === 2 || m === 3) {
+          return {
+            hasMatch: true, stageTitle: `🔥 챌린저스 스플릿 1 (${roundLabel})`,
+            qualInfo: "스플릿 우승 및 OVR 80 달성 시 1군 영입 기회",
+            btnTitle: `🏆 챌린저스 스플릿 1 ${roundLabel} 출전`, btnDesc: "라운드별 상세 경기를 진행합니다",
+            tourneyType: "STAGE1", difficulty: 68 + (rStep * 3)
+          };
+        } else if (m === 5 || m === 6) {
+          return {
+            hasMatch: true, stageTitle: `🔥 챌린저스 스플릿 2 (${roundLabel})`,
+            qualInfo: "우승 시 7월 어센션(1군 승격전) 진출!",
+            btnTitle: `🏆 챌린저스 스플릿 2 ${roundLabel} 출전`, btnDesc: "라운드별 상세 경기를 진행합니다",
+            tourneyType: "STAGE2", difficulty: 70 + (rStep * 3)
+          };
+        } else if (m === 7 || m === 8) {
+          return {
+            hasMatch: true, stageTitle: `🚀 VCT 어센션(Ascension) 승격전 (${roundLabel})`,
+            qualInfo: "결승 우승 시 팀과 함께 VCT 1군 리그로 승격!",
+            btnTitle: `🏆 어센션 승격전 ${roundLabel} 출전`, btnDesc: "1군 진출이 걸린 운명의 토너먼트!",
+            tourneyType: "ASCENSION", difficulty: 74 + (rStep * 4)
+          };
+        }
+        return {
+          hasMatch: false, stageTitle: "🛠️ 챌린저스 비시즌 / 스크림 기간",
+          qualInfo: "훈련과 방송으로 능력치와 인지도를 끌어올리세요.",
+          btnTitle: "📅 공식 대회 휴식기 (훈련 선택)", btnDesc: "이번 달은 공식 대회가 없습니다. 아래 훈련을 진행하세요.",
+          tourneyType: "OFF", difficulty: 0
+        };
+      }
+
+      // 3. VCT 1군 국제 리그 소속일 때 (풀 시즌 일정)
+      const regName = regionDatabase[state.region].name;
+      if (m === 2) {
+        return {
+          hasMatch: true, stageTitle: `⚡ ${regName} 킥오프 (${roundLabel})`,
+          qualInfo: "결승 진출 시 3월 마스터스 1 진출권 획득!",
+          btnTitle: `🏆 VCT 킥오프 ${roundLabel} 출전`, btnDesc: "새 시즌의 시작! 라운드별 상세 중계",
+          tourneyType: "KICKOFF", difficulty: 78 + (rStep * 3)
+        };
+      } else if (m === 3) {
+        if (state.season.qualMasters1) {
+          return {
+            hasMatch: true, stageTitle: `🌐 VCT 마스터스 1 (국제전 · ${roundLabel})`,
+            qualInfo: "전 세계 강팀들이 모이는 첫 국제 대회!",
+            btnTitle: `🌐 마스터스 1 ${roundLabel} 출전`, btnDesc: "국제전 트로피에 도전합니다!",
+            tourneyType: "MASTERS", difficulty: 84 + (rStep * 3)
+          };
+        }
+        return {
+          hasMatch: false, stageTitle: "📺 마스터스 1 진행 중 (미진출)",
+          qualInfo: "4월 스테이지 1을 대비해 훈련에 매진하세요.",
+          btnTitle: "📅 마스터스 미진출 (훈련 진행)", btnDesc: "이번 달은 대회가 없습니다.", tourneyType: "OFF", difficulty: 0
+        };
+      } else if (m === 4 || m === 5) {
+        return {
+          hasMatch: true, stageTitle: `🥇 ${regName} 스테이지 1 (${roundLabel})`,
+          qualInfo: "결승 진출 시 6월 마스터스 2 진출!",
+          btnTitle: `🏆 VCT 스테이지 1 ${roundLabel} 출전`, btnDesc: "정규 시즌 및 플레이오프 경기",
+          tourneyType: "STAGE1", difficulty: 80 + (rStep * 3)
+        };
+      } else if (m === 6) {
+        if (state.season.qualMasters2) {
+          return {
+            hasMatch: true, stageTitle: `🌐 VCT 마스터스 2 (국제전 · ${roundLabel})`,
+            qualInfo: "챔피언스 직전 마지막 국제 메이저 대회!",
+            btnTitle: `🌐 마스터스 2 ${roundLabel} 출전`, btnDesc: "국제전 트로피에 도전합니다!",
+            tourneyType: "MASTERS", difficulty: 86 + (rStep * 3)
+          };
+        }
+        return {
+          hasMatch: false, stageTitle: "📺 마스터스 2 진행 중 (미진출)",
+          qualInfo: "7월 스테이지 2에서 챔피언스 티켓을 노리세요.",
+          btnTitle: "📅 마스터스 미진출 (훈련 진행)", btnDesc: "이번 달은 대회가 없습니다.", tourneyType: "OFF", difficulty: 0
+        };
+      } else if (m === 7) {
+        return {
+          hasMatch: true, stageTitle: `🔥 ${regName} 스테이지 2 (${roundLabel})`,
+          qualInfo: "결승 진출 시 8월 월드 챔피언스 진출 확정!",
+          btnTitle: `🏆 VCT 스테이지 2 ${roundLabel} 출전`, btnDesc: "챔피언스 진출권이 걸린 마지막 관문",
+          tourneyType: "STAGE2", difficulty: 82 + (rStep * 3)
+        };
+      } else if (m === 8) {
+        if (state.season.qualChampions) {
+          return {
+            hasMatch: true, stageTitle: `👑 발로란트 챔피언스 (VALORANT Champions · ${roundLabel})`,
+            qualInfo: "1년 중 가장 권위 있는 세계 최고 무대!",
+            btnTitle: `👑 챔피언스 ${roundLabel} 출전`, btnDesc: "세계 챔피언 트로피까지 단 몇 걸음!",
+            tourneyType: "CHAMPIONS", difficulty: 89 + (rStep * 3)
+          };
+        }
+        return {
+          hasMatch: false, stageTitle: "📺 챔피언스 진행 중 (미진출)",
+          qualInfo: "아쉽게 챔피언스 진출에 실패했습니다. 다음 시즌을 준비하세요.",
+          btnTitle: "📅 챔피언스 미진출 (훈련 진행)", btnDesc: "이번 달은 대회가 없습니다.", tourneyType: "OFF", difficulty: 0
+        };
+      } else {
+        return {
+          hasMatch: false, stageTitle: "💼 스토브리그 / 오프시즌 (9월~1월)",
+          qualInfo: "새 시즌을 앞두고 개인 기량 훈련, 방송, 프론트 영입 요청을 진행하세요.",
+          btnTitle: "📅 오프시즌 휴식기 (훈련 선택)", btnDesc: "공식 대회가 없는 기간입니다.", tourneyType: "OFF", difficulty: 0
+        };
+      }
+    }
+
+    function render() {
+      if (!state) {
+        document.getElementById("setup-screen").style.display = "block";
+        document.getElementById("game-screen").style.display = "none";
+        return;
+      }
+      document.getElementById("setup-screen").style.display = "none";
+      document.getElementById("game-screen").style.display = "flex";
+
+      const ovr = getOVR();
+      const curRank = competitiveRanks[state.rankIndex];
+      const sched = getCurrentScheduleInfo();
+
+      document.getElementById("player-info").textContent = `${state.nickname} (${state.age}세 · ${state.role}) | 소속: ${state.team}`;
+      document.getElementById("region-display").textContent = regionDatabase[state.region].name;
+      document.getElementById("date-display").textContent = `${state.year}년 ${state.month}월`;
+      document.getElementById("header-rank-display").textContent = curRank.short;
+      document.getElementById("header-rank-display").style.color = curRank.color;
+      document.getElementById("tier-display").textContent = careerTiers[state.tierIndex];
+      document.getElementById("ovr-display").textContent = `OVR ${ovr}`;
+      document.getElementById("record-display").textContent = `${state.wins}승 ${state.losses}패`;
+
+      document.getElementById("season-stage-text").textContent = sched.stageTitle;
+      document.getElementById("season-qual-text").textContent = sched.qualInfo;
+
+      document.getElementById("rank-name").textContent = curRank.name;
+      document.getElementById("rank-name").style.color = curRank.color;
+      document.getElementById("rank-rr").textContent = state.rankIndex === 0 ? "배치 대기" : (state.rankIndex === 9 ? `${state.rr} RR` : `${state.rr}/100 RR`);
+
+      // 트로피 개수 업데이트
+      document.getElementById("tr-champions").textContent = state.trophies.champions;
+      document.getElementById("tr-masters").textContent = state.trophies.masters;
+      document.getElementById("tr-stage").textContent = state.trophies.stage1 + state.trophies.stage2;
+      document.getElementById("tr-kickoff").textContent = state.trophies.kickoff;
+      document.getElementById("tr-ascension").textContent = state.trophies.ascension;
+      document.getElementById("tr-academy").textContent = state.trophies.academy;
+
+      // 메인 행동 버튼 업데이트
+      const btnPrimary = document.getElementById("btn-primary");
+      document.getElementById("primary-title").textContent = sched.btnTitle;
+      document.getElementById("primary-desc").textContent = sched.btnDesc;
+      btnPrimary.disabled = !sched.hasMatch || !!activeMatch;
+
+      // 2부 이상일 때만 구단 영입 요청 버튼 표시
+      document.getElementById("btn-request").style.display = (state.tierIndex >= 2) ? "block" : "none";
+
+      ["aim", "sense", "mental", "stamina", "fame"].forEach(key => {
+        state.stats[key] = clamp(state.stats[key]);
+        document.getElementById(`val-${key}`).textContent = state.stats[key];
+        document.getElementById(`bar-${key}`).style.width = `${state.stats[key]}%`;
+      });
+
+      document.getElementById("log-box").innerHTML = state.logs.map(l => `<div class="log-entry"><span class="log-date">[${l.date}]</span>${l.text}</div>`).join("");
+      localStorage.setItem("val_pro_save_v5", JSON.stringify(state));
+    }
+
+    function takeTurn(actionType) {
+      if (activeMatch) return;
+      if (actionType !== 'rest' && state.stats.stamina < 15) {
+        addLog("⚠️ 컨디션이 너무 낮아 경기를 치를 수 없습니다! 휴식을 선택하세요.");
+        render(); return;
+      }
+
+      const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+      if (actionType === 'primary') {
+        const sched = getCurrentScheduleInfo();
+        if (sched.isRanked) {
+          playCompetitiveMatch();
+          advanceMonth();
+        } else if (sched.hasMatch) {
+          // 공식 대회 라운드별 중계 시작! (경기 종료 후 월 경과 처리)
+          startDetailedMatch(sched);
+          return;
+        }
+      } else if (actionType === 'aim') {
+        state.stats.aim += rand(3, 5); state.stats.stamina -= 15;
+        addLog("사격장과 데스매치 훈련으로 에임이 상승했습니다.");
+        advanceMonth();
+      } else if (actionType === 'vod') {
+        state.stats.sense += rand(3, 5); state.stats.stamina -= 10;
+        addLog("프로 경기 VOD 분석으로 게임 센스가 상승했습니다.");
+        advanceMonth();
+      } else if (actionType === 'stream') {
+        state.stats.fame += rand(4, 7); state.stats.mental += 2; state.stats.stamina -= 15;
+        addLog("하이라이트 방송을 진행해 인지도가 상승했습니다.");
+        advanceMonth();
+      } else if (actionType === 'request') {
+        if (state.stats.fame < 30) {
+          addLog("❌ 인지도가 부족해 프론트가 영입 요청을 거절했습니다. (인지도 30 이상 필요)");
+          state.stats.mental -= 2;
+        } else {
+          const successChance = clamp(state.stats.fame, 20, 75);
+          if (Math.random() * 100 < successChance) {
+            addLog(`🤝 프론트가 영입 요청을 수락했습니다! 수준급 팀원이 합류해 팀 전력이 올라갑니다. (센스 +5)`);
+            state.stats.sense += 5; state.stats.fame += 3; state.teamBuff = (state.teamBuff || 0) + 4;
+          } else {
+            addLog(`💸 구단 예산 문제로 이적시장에서 영입이 무산되었습니다. (멘탈 -3)`);
+            state.stats.mental -= 3;
+          }
+        }
+        state.stats.stamina -= 10;
+        advanceMonth();
+      } else if (actionType === 'rest') {
+        state.stats.stamina += 35; state.stats.mental += 5;
+        addLog("충분한 휴식과 손목 물리치료로 컨디션을 회복했습니다.");
+        advanceMonth();
+      }
+
+      render();
+    }
+
+    function advanceMonth() {
+      state.turn++;
+      state.month++;
+      state.season.tourneyRound = 0; // 새 달이 되면 토너먼트 라운드 초기화
+
+      if (state.month > 12) {
+        state.month = 1;
+        state.year++;
+        state.age++;
+        // 새해가 되면 국제전 진출권 초기화
+        state.season.qualMasters1 = false;
+        state.season.qualMasters2 = false;
+        state.season.qualChampions = false;
+        addLog(`🎂 ${state.year}년 새 시즌이 시작되었습니다! (${state.age}세)`);
+      }
+
+      // OVR 상승에 따른 랭크 티어 자연 보정
+      if (state.rankIndex > 0) {
+        const ovr = getOVR();
+        for (let i = competitiveRanks.length - 1; i >= 1; i--) {
+          if (ovr >= competitiveRanks[i].minOvr + 6 && state.rankIndex < i) {
+            state.rankIndex = i; state.rr = 20;
+            addLog(`📈 기량이 성장해 '${competitiveRanks[i].name}' 구간에 안착했습니다!`);
+            break;
+          }
+        }
+      }
+
+      checkPromotionOffer();
+    }
+
+    // ==========================================
+    // 실시간 라운드별 상세 경기 시뮬레이션 엔진
+    // ==========================================
+    function startDetailedMatch(sched) {
+      const reg = regionDatabase[state.region];
+      let pool = reg.academy;
+      if (state.tierIndex === 2) pool = reg.tier2;
+      if (state.tierIndex === 3) {
+        if (sched.tourneyType === "MASTERS" || sched.tourneyType === "CHAMPIONS") {
+          pool = [...regionDatabase.PACIFIC.tier1, ...regionDatabase.AMERICAS.tier1, ...regionDatabase.EMEA.tier1, ...regionDatabase.CN.tier1];
+        } else {
+          pool = reg.tier1;
+        }
+      }
+      const candidates = pool.filter(t => t !== state.team);
+      const opponent = candidates[Math.floor(Math.random() * candidates.length)] || "라이벌 팀";
+      const mapName = valorantMaps[Math.floor(Math.random() * valorantMaps.length)];
+
+      // 내 팀 라운드 승률 계산 (내 OVR + 영입 버프 vs 상대 난이도)
+      const myPower = getOVR() + (state.teamBuff || 0);
+      const roundWinProb = clamp(0.50 + (myPower - sched.difficulty) * 0.018, 0.25, 0.78);
+
+      activeMatch = {
+        sched,
+        opponent,
+        mapName,
+        myScore: 0,
+        oppScore: 0,
+        round: 1,
+        kills: 0,
+        deaths: 0,
+        assists: 0,
+        fk: 0,
+        roundWinProb,
+        clutchPending: false,
+        clutchUsed: false,
+        finished: false,
+        logs: [`🏟️ <strong>${sched.stageTitle}</strong> 경기가 시작되었습니다! (맵: ${mapName})`]
+      };
+
+      document.getElementById("actions-grid").style.display = "none";
+      document.getElementById("match-arena").classList.add("active");
+      document.getElementById("right-panel-title").textContent = "🔴 LIVE 공식 경기 중계";
+      updateMatchUI();
+    }
+
+    function simRounds(count) {
+      if (!activeMatch || activeMatch.finished || activeMatch.clutchPending) return;
+
+      for (let i = 0; i < count; i++) {
+        if (activeMatch.finished) break;
+
+        const r = activeMatch.round;
+        // 승부처(11:11 이상이거나 20R 이후 팽팽할 때) 1회 클러치 선택지 발생
+        if (!activeMatch.clutchUsed && r >= 20 && Math.abs(activeMatch.myScore - activeMatch.oppScore) <= 1) {
+          triggerClutchEvent();
+          break;
+        }
+
+        const isPistol = (r === 1 || r === 13);
+        const isOT = (r >= 25);
+        const won = Math.random() < activeMatch.roundWinProb;
+        resolveSingleRound(won, isPistol, isOT, null);
+      }
+
+      updateMatchUI();
+    }
+
+    function resolveSingleRound(won, isPistol, isOT, customText) {
+      const r = activeMatch.round;
+      const role = state.role;
+
+      // 라운드별 킬/데스/어시스트 생성
+      let rKills = 0, rDeaths = won ? (Math.random() < 0.45 ? 1 : 0) : (Math.random() < 0.85 ? 1 : 0);
+      let rAssists = Math.random() < 0.4 ? 1 : 0;
+      let gotFK = false;
+
+      if (won) {
+        activeMatch.myScore++;
+        rKills = Math.random() < 0.2 ? 3 : (Math.random() < 0.45 ? 2 : (Math.random() < 0.75 ? 1 : 0));
+        if (role === "타격대" && Math.random() < 0.35) { gotFK = true; rKills = Math.max(1, rKills); }
+        if (role === "척후대" || role === "전략가") rAssists += (Math.random() < 0.5 ? 1 : 0);
+      } else {
+        activeMatch.oppScore++;
+        rKills = Math.random() < 0.15 ? 2 : (Math.random() < 0.45 ? 1 : 0);
+      }
+
+      activeMatch.kills += rKills;
+      activeMatch.deaths += rDeaths;
+      activeMatch.assists += rAssists;
+      if (gotFK) activeMatch.fk++;
+
+      // 상황 설명 텍스트 생성
+      let desc = customText;
+      if (!desc) {
+        const tag = isOT ? "[연장전] " : (isPistol ? "[피스톨] " : "");
+        if (won) {
+          if (rKills >= 3) desc = `${tag}${state.nickname} 선수의 트리플 킬 활약으로 사이트를 완벽히 장악했습니다!`;
+          else if (gotFK) desc = `${tag}${state.nickname} 선수가 첫 킬(FK)을 따내며 수적 우위를 점해 승리했습니다.`;
+          else if (role === "전략가" || role === "감시자") desc = `${tag}완벽한 스킬 연계와 시간 지연으로 스파이크 폭파에 성공했습니다.`;
+          else desc = `${tag}팀원들과의 깔끔한 교전 합으로 라운드를 가져왔습니다.`;
+        } else {
+          if (isPistol) desc = `${tag}피스톨 라운드 난전에서 아쉽게 패배했습니다.`;
+          else desc = `${tag}상대 팀의 리테이크 전술에 막혀 라운드를 내주었습니다.`;
+        }
+      }
+
+      const cls = won ? "r-win" : "r-loss";
+      const resWord = won ? "WIN" : "LOSS";
+      activeMatch.logs.unshift(`<div class="round-line"><span class="${cls}">[${r}R ${resWord}]</span> ${desc} (${activeMatch.myScore}:${activeMatch.oppScore})</div>`);
+
+      if (r === 12) {
+        activeMatch.logs.unshift(`<div class="round-line" style="color:var(--accent-teal);">🔄 전반전 종료 (${activeMatch.myScore}:${activeMatch.oppScore}) — 공수 교대!</div>`);
+      } else if (r === 24 && activeMatch.myScore === 12 && activeMatch.oppScore === 12) {
+        activeMatch.logs.unshift(`<div class="round-line" style="color:var(--accent-gold);">⚡ 12:12 동점! 2점 차 승부 연장전(Overtime)에 돌입합니다!</div>`);
+      }
+
+      // 승리 조건 확인 (13선승, 12:12 이후 2점 차)
+      const m = activeMatch.myScore;
+      const o = activeMatch.oppScore;
+      if ((m >= 13 || o >= 13) && Math.abs(m - o) >= 2) {
+        activeMatch.finished = true;
+        const matchWon = m > o;
+        activeMatch.logs.unshift(`<div class="round-line" style="font-size:0.9rem; color:${matchWon ? '#2ecc71' : '#ff4655'};"><strong>🏁 경기 종료! 최종 스코어 ${m}:${o} (${matchWon ? '승리!' : '패배'})</strong></div>`);
+      } else {
+        activeMatch.round++;
+      }
+    }
+
+    function triggerClutchEvent() {
+      activeMatch.clutchPending = true;
+      activeMatch.clutchUsed = true;
+      const box = document.getElementById("clutch-box");
+      document.getElementById("clutch-title").textContent = `🔥 ${activeMatch.round}R 결정적 1대2 클러치 상황! (${activeMatch.myScore}:${activeMatch.oppScore})`;
+      document.getElementById("clutch-desc").textContent = "스파이크 해체까지 남은 시간 15초, 상대 두 명이 양각을 잡고 있습니다.";
+
+      const btns = document.getElementById("clutch-btns");
+      btns.innerHTML = "";
+
+      const opt1 = document.createElement("button");
+      opt1.className = "choice-btn";
+      opt1.textContent = `🎯 각을 좁혀 과감하게 피킹 승부 (에임 능력치 비례)`;
+      opt1.onclick = () => resolveClutch("aim");
+
+      const opt2 = document.createElement("button");
+      opt2.className = "choice-btn";
+      opt2.textContent = `🧠 연막 페이크 해체로 심리전 유도 (센스·멘탈 비례)`;
+      opt2.onclick = () => resolveClutch("sense");
+
+      btns.appendChild(opt1);
+      btns.appendChild(opt2);
+      box.classList.add("active");
+      updateMatchUI();
+    }
+
+    function resolveClutch(type) {
+      document.getElementById("clutch-box").classList.remove("active");
+      activeMatch.clutchPending = false;
+
+      const statVal = type === "aim" ? state.stats.aim : Math.round((state.stats.sense + state.stats.mental) / 2);
+      const success = (Math.random() * 100) < clamp(statVal + 10, 35, 90);
+      const r = activeMatch.round;
+
+      if (success) {
+        activeMatch.kills += 2;
+        const msg = type === "aim"
+          ? `🔥 [클러치 성공!] ${state.nickname} 선수가 헤드샷 두 방으로 1대2 클러치를 해냈습니다!`
+          : `🔥 [클러치 성공!] 완벽한 페이크 해체 심리전으로 상대를 낚아 라운드를 따냈습니다!`;
+        resolveSingleRound(true, false, r >= 25, msg);
+      } else {
+        activeMatch.deaths += 1;
+        resolveSingleRound(false, false, r >= 25, `💦 아쉽게 한 끗 차이로 1대2 클러치에 실패했습니다.`);
+      }
+      updateMatchUI();
+    }
+
+    function updateMatchUI() {
+      if (!activeMatch) return;
+      document.getElementById("m-tourney-name").textContent = activeMatch.sched.stageTitle;
+      document.getElementById("m-map-name").textContent = `맵: ${activeMatch.mapName} · 13선승제`;
+      document.getElementById("m-my-team").textContent = state.team;
+      document.getElementById("m-opp-team").textContent = activeMatch.opponent;
+      document.getElementById("m-my-score").textContent = activeMatch.myScore;
+      document.getElementById("m-opp-score").textContent = activeMatch.oppScore;
+      document.getElementById("m-round-badge").textContent = activeMatch.finished ? "FINAL" : `${activeMatch.round}R 진행 중`;
+
+      const totalRounds = Math.max(1, activeMatch.myScore + activeMatch.oppScore);
+      const acs = Math.round(((activeMatch.kills * 165) + (activeMatch.assists * 40) + (activeMatch.fk * 50)) / totalRounds);
+      document.getElementById("m-kda").textContent = `${activeMatch.kills} / ${activeMatch.deaths} / ${activeMatch.assists}`;
+      document.getElementById("m-acs").textContent = acs;
+      document.getElementById("m-fk").textContent = activeMatch.fk;
+
+      document.getElementById("round-log-box").innerHTML = activeMatch.logs.join("");
+
+      const ctrl = document.getElementById("match-controls");
+      if (activeMatch.finished) {
+        ctrl.innerHTML = `<button class="m-btn finish" onclick="finishMatchAndReturn()">✅ 경기 결과 확정 및 복귀</button>`;
+      } else {
+        ctrl.innerHTML = `
+          <button class="m-btn next" onclick="simRounds(1)" ${activeMatch.clutchPending ? 'disabled' : ''}>▶️ 다음 라운드 (1R)</button>
+          <button class="m-btn" onclick="simRounds(5)" ${activeMatch.clutchPending ? 'disabled' : ''}>⏩ 5라운드 진행</button>
+          <button class="m-btn" onclick="simRounds(99)" style="grid-column: span 2;" ${activeMatch.clutchPending ? 'disabled' : ''}>⏭️ 경기 끝까지 진행</button>
+        `;
+      }
+    }
+
+    function finishMatchAndReturn() {
+      const m = activeMatch;
+      const isWin = m.myScore > m.oppScore;
+      const tType = m.sched.tourneyType;
+      const rStep = state.season.tourneyRound;
+
+      state.stats.stamina -= 20;
+
+      if (isWin) {
+        state.wins++;
+        state.stats.aim += 2;
+        state.stats.sense += 2;
+        state.stats.fame += (tType === "MASTERS" || tType === "CHAMPIONS") ? 8 : 4;
+
+        // 결승전(rStep === 2) 우승 시 트로피 수여 및 국제전 진출권 획득!
+        if (rStep === 2) {
+          if (tType === "ACADEMY") {
+            state.trophies.academy++;
+            addLog(`🎓 [아카데미 컵 우승!] ${m.opponent}를 ${m.myScore}:${m.oppScore}로 꺾고 우승했습니다!`);
+          } else if (tType === "KICKOFF") {
+            state.trophies.kickoff++;
+            state.season.qualMasters1 = true;
+            addLog(`⚡ [VCT 킥오프 우승!] ${m.opponent}를 제압하고 3월 마스터스 1 진출을 확정했습니다!`);
+          } else if (tType === "STAGE1") {
+            state.trophies.stage1++;
+            state.season.qualMasters2 = true;
+            addLog(`🥇 [VCT 스테이지 1 우승!] ${m.opponent}를 꺾고 6월 마스터스 2 진출 티켓을 따냈습니다!`);
+          } else if (tType === "STAGE2") {
+            state.trophies.stage2++;
+            state.season.qualChampions = true;
+            addLog(`🔥 [VCT 스테이지 2 우승!] ${m.opponent}를 제압하고 8월 월드 챔피언스 진출을 확정했습니다!`);
+          } else if (tType === "MASTERS") {
+            state.trophies.masters++;
+            state.stats.fame += 15;
+            addLog(`🌐 [VCT 마스터스 세계 우승!!] 결승에서 ${m.opponent}를 ${m.myScore}:${m.oppScore}로 꺾고 국제 대회 트로피를 들어 올렸습니다!`);
+          } else if (tType === "CHAMPIONS") {
+            state.trophies.champions++;
+            state.stats.fame = 100;
+            addLog(`👑 [발로란트 챔피언스 세계 제패!!] ${state.team} 소속으로 결승에서 ${m.opponent}를 꺾고 세계 최고가 되었습니다!`);
+          } else if (tType === "ASCENSION") {
+            state.trophies.ascension++;
+            state.tierIndex = 3;
+            addLog(`🚀 [어센션 우승 & 1군 승격!!] ${state.team}과 함께 VCT 1군 국제 리그로 승격했습니다!`);
+          }
+          activeMatch = null;
+          closeMatchArena();
+          advanceMonth();
+        } else {
+          // 예선/4강 승리 시 다음 토너먼트 라운드(4강 -> 결승)로 진출!
+          state.season.tourneyRound++;
+          const nextName = state.season.tourneyRound === 1 ? "4강 플레이오프" : "결승전";
+          addLog(`🔥 [${m.sched.stageTitle} 승리] ${m.opponent} 상대로 ${m.myScore}:${m.oppScore} 승리! (${nextName} 진출)`);
+          activeMatch = null;
+          closeMatchArena();
+        }
+      } else {
+        state.losses++;
+        state.stats.mental -= 3;
+        addLog(`💦 [${m.sched.stageTitle} 탈락] ${m.opponent}에게 ${m.myScore}:${m.oppScore}로 패배했습니다.`);
+        activeMatch = null;
+        closeMatchArena();
+        advanceMonth();
+      }
+
+      render();
+    }
+
+    function closeMatchArena() {
+      document.getElementById("match-arena").classList.remove("active");
+      document.getElementById("actions-grid").style.display = "grid";
+      document.getElementById("right-panel-title").textContent = "이번 달 일정 선택";
+    }
+
+    // 경쟁전 진행 (아마추어 시기)
+    function playCompetitiveMatch() {
+      state.stats.stamina -= 15;
+      if (state.rankIndex === 0) {
+        state.rankIndex = getOVR() >= 32 ? 3 : (getOVR() >= 26 ? 2 : 1);
+        state.rr = 50; state.stats.aim += 2; state.stats.sense += 2;
+        addLog(`🎯 배치고사 완료! 첫 티어로 '${competitiveRanks[state.rankIndex].name}'을 배정받았습니다.`);
+        return;
+      }
+      const winChance = clamp(55 + (getOVR() - competitiveRanks[Math.min(9, state.rankIndex + 1)].minOvr) * 3, 25, 85);
+      if (Math.random() * 100 < winChance) {
+        state.rr += Math.floor(Math.random() * 20) + 25; state.stats.aim += 1;
+        if (state.rr >= 100 && state.rankIndex < 9) {
+          state.rr -= 100; state.rankIndex++; state.stats.fame += 5;
+          addLog(`🎉 경쟁전 연승으로 '${competitiveRanks[state.rankIndex].name}' 승급!`);
+        } else { addLog(`⚔️ 경쟁전 승리! (현재 ${competitiveRanks[state.rankIndex].short} ${state.rr} RR)`); }
+      } else {
+        state.rr = Math.max(0, state.rr - (Math.floor(Math.random() * 12) + 12));
+        state.stats.mental -= 1; addLog("💦 경쟁전에서 아쉽게 패배했습니다.");
+      }
+    }
+
+    // 승격 및 이적 오퍼 체크
+    function checkPromotionOffer() {
+      const ovr = getOVR();
+      const reg = regionDatabase[state.region];
+
+      if (state.tierIndex === 0 && state.rankIndex >= 8 && state.age >= 15) {
+        offerTeams(1, "📩 프로팀 아카데미 입단 오퍼!", `${state.age}세에 불멸 이상을 달성해 프로팀 아카데미에서 입단 제안이 왔습니다.`, reg.academy);
+      } else if (state.tierIndex === 1 && state.rankIndex === 9 && ovr >= 68) {
+        offerTeams(2, "🔥 챌린저스(2부 리그) 콜업 제안!", "레디언트 실력을 인정받아 2부 리그 로스터 영입 제안이 도착했습니다.", reg.tier2);
+      } else if (state.tierIndex === 2 && ovr >= 80) {
+        offerTeams(3, "🏆 VCT 1군 프랜차이즈 입단 오퍼!", "VCT 1군 무대에서 정식 로스터 계약을 제안했습니다!", reg.tier1);
+      }
+    }
+
+    function offerTeams(nextTier, title, text, list) {
+      const box = document.getElementById("event-box");
+      document.getElementById("event-title").textContent = title;
+      document.getElementById("event-text").textContent = text;
+      const choicesDiv = document.getElementById("event-choices");
+      choicesDiv.innerHTML = "";
+      [...list].sort(() => 0.5 - Math.random()).slice(0, 3).forEach(team => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn"; btn.textContent = `✍️ ${team} 입단 계약`;
+        btn.onclick = () => {
+          state.tierIndex = nextTier; state.team = team; state.stats.fame += 10;
+          state.season.tourneyRound = 0;
+          box.classList.remove("active", "offer");
+          document.querySelectorAll(".action-btn").forEach(b => b.disabled = false);
+          addLog(`🎉 '${team}'와 정식 프로 계약을 체결했습니다!`); render();
+        };
+        choicesDiv.appendChild(btn);
+      });
+      box.classList.add("active", "offer");
+      document.querySelectorAll(".action-btn").forEach(b => b.disabled = true);
+    }
+
+    function resetGame() {
+      if (confirm("현재 커리어를 초기화하고 13세 언랭부터 다시 시작할까요?")) {
+        localStorage.removeItem("val_pro_save_v5");
+        location.reload();
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
